@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e86a26"/><stop offset=".55" stop-color="#c94a12"/><stop offset="1" stop-color="#a1320a"/>
+    </linearGradient>
+    <radialGradient id="hl" cx=".27" cy=".2" r=".6">
+      <stop offset="0" stop-color="#f08a4a" stop-opacity=".55"/><stop offset="1" stop-color="#f08a4a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdfb"/><stop offset="1" stop-color="#fbeee6"/></linearGradient>
+    <linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2a56d"/><stop offset="1" stop-color="#e5844a"/></linearGradient>
+    <linearGradient id="env" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf5"/><stop offset="1" stop-color="#f6e2d3"/></linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+  </defs>
+  <rect x="6" y="6" width="1012" height="1012" rx="232" fill="url(#bg)"/>
+  <rect x="6" y="6" width="1012" height="1012" rx="232" fill="url(#hl)"/>
+  <!-- le carré dessiné comme une lettre postale : rabat en V + plis du bas + timbre -->
+  <path d="M6 238 Q6 6 238 6 L786 6 Q1018 6 1018 238 L512 600 Z" fill="#f6a06a" opacity=".5"/>
+  <path d="M40 200 L512 560 L984 200" fill="none" stroke="#fbd9c2" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+  <path d="M50 1000 L360 740 M974 1000 L664 740" fill="none" stroke="#fbd9c2" stroke-width="16" stroke-linecap="round" opacity=".4"/>
+  <rect fill="#fff6ef" x="770" y="82" width="150" height="172" rx="16"/>
+  <rect x="790" y="102" width="110" height="132" rx="10" fill="none" stroke="#e86a26" stroke-width="9" stroke-dasharray="14 9"/>
+  <circle cx="845" cy="168" r="30" fill="#e86a26"/>
+  <!-- colombe -->
+  <g id="dove">
+  <g transform="translate(505 575) scale(1.14) translate(-512 -512)">
+  <ellipse cx="500" cy="815" rx="250" ry="40" fill="#5a1a02" opacity=".5" filter="url(#sh)"/>
+  <g transform="translate(-22,36)">
+  <path d="M520 560 L640 300 L700 520 Z" fill="url(#p)"/>
+  <path d="M210 520 L400 610 L300 700 Z" fill="#f0c9ad"/>
+  <path d="M210 520 L400 610 L380 560 Z" fill="#fbe7d9"/>
+  <path d="M380 560 L760 470 L600 700 Z" fill="url(#w)"/>
+  <path d="M400 610 L600 700 L380 560 Z" fill="#f3d3bd"/>
+  <path d="M600 700 L760 470 L700 640 Z" fill="#eba57a"/>
+  <path d="M700 520 L800 380 L760 470 Z" fill="#fdf3ec"/>
+  <path d="M800 380 L760 470 L850 420 Z" fill="#e5844a"/>
+  <path d="M440 580 L340 230 L640 520 Z" fill="url(#w)"/>
+  <path d="M440 580 L640 520 L560 600 Z" fill="#f6dccb"/>
+  </g>
+  </g>
+</g>
+</svg>
