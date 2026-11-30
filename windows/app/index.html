@@ -1055,6 +1055,16 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .ptr.spin i{animation:ptrspin .8s linear infinite;opacity:1}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 
+/* Fenêtre de rédaction (30/11) : bien distincte de la fenêtre principale */
+html.cwin #composer{background:color-mix(in srgb,var(--accent) 5%,var(--bg))}
+html.cwin #composer .chead{background:color-mix(in srgb,var(--accent) 18%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:inset 0 3px 0 var(--accent);cursor:move}
+html.cwin #composer .chead #cTitle{font-size:15px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+html.cwin #composer .chead #cTitle::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+html:not(.mobile):not(.narrow):not(.cwin) #composer{-webkit-app-region:no-drag;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)!important;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.3)!important}
+html:not(.mobile):not(.narrow):not(.cwin) #composer .chead{background:color-mix(in srgb,var(--accent) 16%,var(--bg));box-shadow:inset 0 3px 0 var(--accent)}
+/* Windows (30/11) : « Nouveau message » collé au bouton Actualiser */
+html:not(.mobile):not(.narrow) .hmid .srch{margin:0 auto}
+html:not(.mobile):not(.narrow) .hmid #compose{margin-right:-1px}
 /* Téléphone (26/11) : trait léger entre l'expéditeur et le message */
 :is(.mobile,.narrow) .vin .who{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line2)}
 /* Téléphone (26/11) : aucun glissement gauche / droite */

@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, nativeTheme, Menu, shell, net, safeStorage, Notification, Tray, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, nativeTheme, Menu, shell, net, safeStorage, Notification, Tray, nativeImage, screen } = require('electron');
 const os = require('os');
 const path = require('path');
 const fs = require('fs');
@@ -151,6 +151,18 @@ ipcMain.handle('compose:open', (e, o) => { if (!fromApp(e)) throw new Error('ref
 ipcMain.handle('compose:init', e => { const c = composeWins.get(e.sender.id); return c ? c.opts : null; });
 ipcMain.handle('compose:send', (e, payload) => { if (!composeWins.has(e.sender.id)) throw new Error('refusé'); if (win) { win.webContents.send('compose-send', payload); } return true; });
 ipcMain.handle('compose:done', e => { const c = composeWins.get(e.sender.id); if (c) { c.canClose = true; c.win.close(); } return true; });
+// déplacement de la fenêtre de rédaction en tirant sa barre de titre (secours si la zone de glisser native ne répond pas)
+const cwMove = new Map();
+ipcMain.handle('compose:move', (e, phase) => {
+  const c = composeWins.get(e.sender.id); if (!c) return false;
+  const stop = () => { const t = cwMove.get(e.sender.id); if (t){ clearInterval(t.iv); clearTimeout(t.to); cwMove.delete(e.sender.id); } };
+  stop();
+  if (phase !== 'start' || c.win.isMaximized()) return true;
+  const p0 = screen.getCursorScreenPoint(), [wx, wy] = c.win.getPosition();
+  const iv = setInterval(() => { if (c.win.isDestroyed()) return stop(); const p = screen.getCursorScreenPoint(); c.win.setPosition(wx + p.x - p0.x, wy + p.y - p0.y); }, 12);
+  cwMove.set(e.sender.id, { iv, to: setTimeout(stop, 20000) });
+  return true;
+});
 ipcMain.handle('compose:title', (e, t) => { const c = composeWins.get(e.sender.id); if (c && typeof t === 'string') c.win.setTitle(t.slice(0, 120)); return true; });
 
 function setupTray() {
@@ -263,6 +275,8 @@ H('print', async html => {
 H('app-version', () => app.getVersion());
 ipcMain.on('titlebar', (e, o) => {
   if (!win || !fromApp(e) || !o) return;
+  const cw = composeWins.get(e.sender.id);
+  if (cw){ try { if (!isMac && cw.win.setTitleBarOverlay) cw.win.setTitleBarOverlay({ color: o.color, symbolColor: o.symbolColor, height: Math.max(28, Math.min(80, o.height | 0)) }); } catch {} return; }
   try {
     const light = /^#?([0-9a-f]{6})$/i.test(o.color) && parseInt(o.color.replace('#', '').slice(0, 2), 16) > 200;
     nativeTheme.themeSource = light ? 'light' : 'dark';

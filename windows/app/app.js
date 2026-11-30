@@ -1723,8 +1723,15 @@ async function openComposer(o = {}){
   el.querySelector('[data-c=min]').onclick = () => el.classList.toggle('min');
   el.querySelector('[data-c=max]').onclick = () => { el.classList.toggle('max'); el.classList.remove('min'); };
   el.querySelector('[data-c=close]').onclick = () => closeComposer(CMP.dirty ? 'save' : 'discard');
-  el.querySelector('.chead').ondblclick = e => { if (!e.target.closest('button')) el.classList.toggle('min'); };
-  if (IS_CW){ el.classList.add('cwfull'); N.composeWin.title(T($('#cTitle').textContent) + ' — Hamama').catch(() => {}); } else composerDrag(el);
+  el.querySelector('.chead').ondblclick = e => { if (!IS_CW && !e.target.closest('button')) el.classList.toggle('min'); };
+  if (IS_CW){
+    el.classList.add('cwfull'); N.composeWin.title(T($('#cTitle').textContent) + ' — Hamama').catch(() => {});
+    const hd = el.querySelector('.chead');
+    // barre de Windows (boutons réduire / agrandir / fermer) de la même couleur que l'en-tête
+    try { const c = getComputedStyle(hd).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(n => (+n | 0).toString(16).padStart(2, '0')).join(''); N.setTitleBar({ color: '#' + c, symbolColor: getComputedStyle(document.documentElement).getPropertyValue('--text').trim(), height: 52 }); } catch {}
+    // secours : déplacer la fenêtre en tirant l'en-tête
+    hd.addEventListener('pointerdown', e => { if (e.button || e.target.closest('button,select,input,a')) return; N.composeWin.move && N.composeWin.move('start'); const up = () => { N.composeWin.move('stop'); removeEventListener('pointerup', up); removeEventListener('blur', up); }; addEventListener('pointerup', up); addEventListener('blur', up); });
+  } else composerDrag(el);
   $('#cDel').onclick = async () => { if (!CMP.dirty || await confirmBox('Supprimer ce brouillon ?', 'Le message en cours sera perdu.', 'Supprimer', true)) closeComposer('discard'); };
   $('#cAttach').onclick = async () => { try { const fs = await N.pickFiles(); fs.forEach(f => CMP.atts.push({ name: f.name, size: f.size, data: f.data })); renderAtts(); dirty(); } catch (e) { errToast(e); } };
   $('#cSend').onclick = () => sendNow();
