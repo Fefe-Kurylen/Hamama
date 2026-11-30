@@ -3,12 +3,7 @@
 import os, re, glob, subprocess, io
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__))
-# Téléphone (30/11) : icône propre au téléphone (mobile/icon-phone.svg) — le carré dessiné comme une lettre postale
-# (rabat en V, plis, timbre) + grande colombe, pour être plus visible sur l'écran d'accueil
-SVG = open(os.path.join(H, 'icon-phone.svg'), encoding='utf-8').read()
-_i = SVG.index('<g id="dove">')
-SVG_NODOVE = SVG[:_i] + '</svg>'                                   # fond + lettre (fond adaptatif Android)
-SVG_DOVE = re.sub(r'</defs>.*?(<g id="dove">)', r'</defs>\1', SVG, flags=re.S)   # colombe seule (premier plan)
+SVG = open(os.path.join(H, '..', 'windows', 'build', 'icon.svg'), encoding='utf-8').read()
 BG = '#262624'  # fond Graphite de l'appli
 
 def render(svg, size):
@@ -18,7 +13,7 @@ def render(svg, size):
 RECT = re.compile(r'<rect x="\d+" y="\d+" width="\d+" height="\d+" rx="\d+" fill="([^"]+)"/>')
 full = RECT.sub(lambda m: f'<rect width="1024" height="1024" fill="{m.group(1)}"/>', SVG)       # carré plein (iOS, fond adaptatif)
 bgonly = re.sub(r'</defs>.*</svg>', lambda m: '</defs>' + ''.join(f'<rect width="1024" height="1024" fill="{f}"/>' for f in RECT.findall(SVG)) + '</svg>', SVG, flags=re.S)
-fg = RECT.sub('', SVG).replace('</defs>', '</defs><g transform="translate(512 512) scale(.64) translate(-512 -512)">').replace('</svg>', '</g></svg>')   # lettre + colombe dans la zone sûre
+fg = RECT.sub('', SVG).replace('</defs>', '</defs><g transform="translate(512 512) scale(.72) translate(-512 -512)">').replace('</svg>', '</g></svg>')
 rounded = SVG
 
 # ---- Android ----
@@ -52,9 +47,9 @@ for f in glob.glob(os.path.join(RES, 'drawable*', 'splash.png')):
 # ---- iPhone ----
 XC = os.path.join(H, 'ios', 'App', 'App', 'Assets.xcassets')
 render(full, 1024).convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'AppIcon-512@2x.png'))
-# Icône pour le mode sombre de l'iPhone (iOS 18+) : colombe sur fond brun chaud avec une forte lueur orange (30/11 : plus visible)
-DARKBG = ('<defs><linearGradient id="dk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2a18"/><stop offset="1" stop-color="#1c120c"/></linearGradient>'
-          '<radialGradient id="gl" cx=".52" cy=".5" r=".62"><stop offset="0" stop-color="#f07a32" stop-opacity=".85"/><stop offset=".55" stop-color="#e86a26" stop-opacity=".35"/><stop offset="1" stop-color="#e86a26" stop-opacity="0"/></radialGradient>')
+# Icône pour le mode sombre de l'iPhone (iOS 18+) : colombe sur fond graphite avec une lueur orange
+DARKBG = ('<defs><linearGradient id="dk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34332f"/><stop offset="1" stop-color="#161615"/></linearGradient>'
+          '<radialGradient id="gl" cx=".55" cy=".52" r=".55"><stop offset="0" stop-color="#e86a26" stop-opacity=".42"/><stop offset="1" stop-color="#e86a26" stop-opacity="0"/></radialGradient>')
 dark = RECT.sub('', SVG).replace('<defs>', DARKBG, 1).replace('</defs>', '</defs><rect width="1024" height="1024" fill="url(#dk)"/><rect width="1024" height="1024" fill="url(#gl)"/>', 1)
 dark = dark.replace('fill="#5a1a02" opacity=".5"', 'fill="#000" opacity=".55"')
 render(dark, 1024).convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'AppIcon-dark.png'))
