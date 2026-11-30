@@ -17,8 +17,8 @@ def render(svg, size):
 
 RECT = re.compile(r'<rect x="\d+" y="\d+" width="\d+" height="\d+" rx="\d+" fill="([^"]+)"/>')
 full = RECT.sub(lambda m: f'<rect width="1024" height="1024" fill="{m.group(1)}"/>', SVG)       # carré plein (iOS, fond adaptatif)
-bgonly = RECT.sub(lambda m: f'<rect width="1024" height="1024" fill="{m.group(1)}"/>', SVG_NODOVE)
-fg = SVG_DOVE.replace('</defs>', '</defs><g transform="translate(512 512) scale(.8) translate(-512 -512)">').replace('</svg>', '</g></svg>')
+bgonly = re.sub(r'</defs>.*</svg>', lambda m: '</defs>' + ''.join(f'<rect width="1024" height="1024" fill="{f}"/>' for f in RECT.findall(SVG)) + '</svg>', SVG, flags=re.S)
+fg = RECT.sub('', SVG).replace('</defs>', '</defs><g transform="translate(512 512) scale(.64) translate(-512 -512)">').replace('</svg>', '</g></svg>')   # lettre + colombe dans la zone sûre
 rounded = SVG
 
 # ---- Android ----
