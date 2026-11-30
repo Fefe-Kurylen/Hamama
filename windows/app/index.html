@@ -1055,6 +1055,12 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .ptr.spin i{animation:ptrspin .8s linear infinite;opacity:1}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 
+/* Visibilité (30/11) : traits et bords plus marqués, textes secondaires plus lisibles, sur tous les thèmes */
+body{--line:color-mix(in srgb,var(--text) 15%,var(--bg));--line2:color-mix(in srgb,var(--text) 24%,var(--bg));--muted:color-mix(in srgb,var(--text) 76%,var(--bg))}
+html:not(.mobile) body::after{content:"";position:fixed;inset:0;border:1px solid color-mix(in srgb,var(--text) 30%,var(--bg));pointer-events:none;z-index:2147483000}
+html.cwin body::after{border:2px solid color-mix(in srgb,var(--accent) 70%,var(--bg))}
+html:not(.mobile):not(.narrow):not(.cwin) #composer{border-width:2px!important}
+:is(.menu,.fpick,.modal>.card){border-color:var(--line2)!important}
 /* Fenêtre de rédaction (30/11) : bien distincte de la fenêtre principale */
 html.cwin #composer{background:color-mix(in srgb,var(--accent) 5%,var(--bg))}
 html.cwin #composer .chead{background:color-mix(in srgb,var(--accent) 18%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:inset 0 3px 0 var(--accent);cursor:move}
