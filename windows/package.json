@@ -1,6 +1,6 @@
 {
   "name": "hamama",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "description": "Hamama — application mail",
   "main": "main.js",
   "scripts": {

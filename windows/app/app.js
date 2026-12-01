@@ -71,6 +71,9 @@ const I18N = {
 "Message suivant":["Next message","Mensaje siguiente","Nächste Nachricht","Messaggio successivo","Próxima mensagem","الرسالة التالية"],
 "Répondre, transférer…":["Reply, forward…","Responder, reenviar…","Antworten, weiterleiten…","Rispondi, inoltra…","Responder, encaminhar…","رد، إعادة توجيه…"],
 "Options":["Options","Opciones","Optionen","Opzioni","Opções","خيارات"],
+"Notification":["Notification","Notificación","Benachrichtigung","Notifica","Notificação","إشعار"],
+"Promo":["Promo","Promo","Werbung","Promo","Promoção","عرض"],
+"Perso":["Personal","Personal","Privat","Personale","Pessoal","شخصي"],
 "Rendez-vous":["Appointment","Cita","Termin","Appuntamento","Consulta","موعد"],
 "Commande":["Order","Pedido","Bestellung","Ordine","Pedido","طلب"],
 "Facture":["Invoice","Factura","Rechnung","Fattura","Fatura","فاتورة"],
@@ -1053,13 +1056,16 @@ function itemHTML(i){
     read: `<button class="ibtn" data-q="${i.seen ? 'unread' : 'read'}" title="${i.seen ? 'Marquer comme non lu (U)' : 'Marquer comme lu (U)'}">${ic(i.seen ? 'mail' : 'mail-open')}</button>`,
     trash: `<button class="ibtn del qdel" data-q="trash" title="Supprimer (Suppr)">${ic('qtrash')}</button>`
   }[q] || '').replace('<button ', `<button style="--n:${n}" `)).join('');
-  const subj = String(i.subject || '').toLowerCase();
+  const subj = String(i.subject || '').toLowerCase(), fromAddr = String((i.from && i.from[0] && i.from[0].address) || '').toLowerCase();
   const auto = /rendez-vous|\brdv\b|consultation|doctolib|réservation confirmée/.test(subj) ? ['#8b5cf6', 'Rendez-vous']
     : /facture|relevé|paiement|prélèvement|échéance|invoice/.test(subj) ? ['#0ea5a4', 'Facture']
     : /commande|livraison|colis|expédi|order/.test(subj) ? ['#e8742e', 'Commande']
     : /code de|mot de passe|connexion|vérification|sécurité|password|security/.test(subj) ? ['#e5484d', 'Sécurité']
-    : /billet|vol |train|hôtel|séjour|voyage/.test(subj) ? ['#2fa7b8', 'Voyage'] : null;
-  const chips = [auto, i.flagged && ['#d4a017', 'Suivi'], i.att && ['#3d9579', 'Pièce jointe'], i.answered && ['#4a8fe0', 'Répondu'],
+    : /billet|vol |train|hôtel|séjour|voyage/.test(subj) ? ['#2fa7b8', 'Voyage']
+    : /promo|offre|soldes|réduction|-\s?\d+\s?%|black friday|newsletter/.test(subj) || /news|newsletter|marketing|promo|offre/.test(fromAddr) ? ['#db2777', 'Promo']
+    : /no-?reply|ne-pas-repondre|nepasrepondre|notification|notify|alert|mailer-daemon|info@|service|support|account|compte/.test(fromAddr) ? ['#6b7fa8', 'Notification']
+    : /@(gmail|googlemail|hotmail|outlook|live|msn|yahoo|icloud|me|mac|wanadoo|orange|free|sfr|neuf|laposte|bbox|aol|protonmail|proton)\./.test(fromAddr) ? ['#16a34a', 'Perso'] : null;
+  const chips = [auto, i.flagged && ['#d4a017', 'Suivi'], i.att && ['#7c8594', 'Pièce jointe'], i.answered && ['#4a8fe0', 'Répondu'],
     (ST.view && ST.view.uni || ST.search) && ST.accounts.length > 1 && a && [accColor(a), accLabel(a), 1]].filter(Boolean);
   const tags = chips.length ? `<div class="tags">${chips.map(([c, l, raw]) => `<span class="tg" style="--tc:${c}"${raw ? ' data-notr' : ''}>${esc(raw ? l : T(l))}</span>`).join('')}</div>` : '';
   return `<div class="${cls}" data-k="${esc(i.key)}" draggable="true">
