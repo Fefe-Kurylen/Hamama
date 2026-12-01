@@ -16,3 +16,5 @@ mobile/ios/DerivedData/
 mobile/keystore.properties
 *.jks
 *.keystore
+windows/node_modules
+tests/tour/
