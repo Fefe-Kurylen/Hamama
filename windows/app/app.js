@@ -1077,12 +1077,14 @@ function itemHTML(i){
 }
 function renderList(skeleton){
   const el = $('#list'), items = visible();
+  const lh = MOBILE && !TABLET ? $('#listCol .lhead') : null;   // téléphone : le grand titre défile avec les mails (comme Mail)
+  const keepHead = () => { if (lh && el.firstChild !== lh) el.prepend(lh); };
   $('#ltitle').innerHTML = esc(viewTitle()) + (ST.search ? ` <small>${items.length}</small>` : '');
   fitTitle();
   { const ls = $('#lsub'); if (ls){ const v = ST.view || {}; const acc = v.uni ? T('Tous les comptes') : accLabel(ST.accounts.find(a => a.id === v.acc) || ST.accounts[0] || {}); const nu = (ST.items || []).filter(x => !x.seen).length; ls.innerHTML = (SET.marks !== 'off' && nu ? `<b class="unp">${nu} non lus</b>` : '') + `<span data-notr>${esc(acc ? acc + ' · ' : '')}</span>${esc(syncText())}`; } }
   document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', b.dataset.f === ST.filter));
   $('#allReadBtn').classList.toggle('hidden', !!ST.search);
-  if (skeleton){ el.innerHTML = '<div class="skel"></div>'.repeat(8); return; }
+  if (skeleton){ el.innerHTML = '<div class="skel"></div>'.repeat(8); keepHead(); return; }
   if (!items.length){
     const msg = ST.search ? ['', 'Aucun résultat', 'Essaie un autre mot, ou cherche « Partout ».'] : ST.filter !== 'all' ? ['', 'Rien ici', 'Aucun message ne correspond à ce filtre.'] : ['', 'Aucun message', 'Ce dossier est vide.'];
     el.innerHTML = `<div class="lempty"><b>${msg[1]}</b><br>${msg[2]}</div>`;
@@ -1095,6 +1097,7 @@ function renderList(skeleton){
     if (ST.more && !ST.search && ST.filter === 'all') h += '<button class="btn ghost more" id="moreBtn">Charger plus de messages</button>';
     el.innerHTML = h;
   }
+  keepHead();
   renderBulk();
 }
 function renderBulk(){
@@ -2439,24 +2442,25 @@ if (MOBILE){
     if (!box) return;
     const w = document.createElement('div'); w.className = 'ptr'; w.innerHTML = '<i></i>';
     box.parentElement.insertBefore(w, box);
-    let y0 = null, d = 0, busy = false;
-    let x0 = 0;
+    let y0 = null, d = 0, busy = false, x0 = 0, raf = 0, h = 0;
+    const put = (y, anim) => { box.style.transition = w.style.transition = anim ? `transform .42s ${'cubic-bezier(.22,.9,.28,1)'}, opacity .3s` : 'none';
+      box.style.transform = y ? `translate3d(0,${y}px,0)` : ''; w.style.top = box.offsetTop + 'px'; w.style.opacity = Math.min(1, y / 50); w.style.transform = `translate3d(0,${y / 2 - 28}px,0)`; };
     box.addEventListener('touchstart', e => { if (busy || box.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; }, { passive: true });
     box.addEventListener('touchmove', e => {
       if (y0 == null) return; d = e.touches[0].clientY - y0;
-      if (Math.abs(e.touches[0].clientX - x0) > Math.abs(d)){ y0 = null; w.style.height = '0px'; return; }   // balayage d'un mail : pas d'actualisation
-      if (d <= 0 || box.scrollTop > 0){ w.style.height = '0px'; return; }
-      const h = Math.min(90, d * .5); w.style.transition = 'none'; w.style.height = h + 'px'; w.classList.toggle('ready', h >= 60);
-      w.firstChild.style.transform = `rotate(${d * 2}deg)`;
+      if (Math.abs(e.touches[0].clientX - x0) > Math.abs(d)){ y0 = null; put(0, true); return; }   // balayage d'un mail : pas d'actualisation
+      if (d <= 0 || box.scrollTop > 0){ h = 0; } else h = Math.min(90, d * .5);
+      w.classList.toggle('ready', h >= 60);
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; put(h); w.firstChild.style.transform = `rotate(${d * 2}deg)`; });
     }, { passive: true });
     box.addEventListener('touchend', async () => {
-      if (y0 == null) return; y0 = null; w.style.transition = '';
+      if (y0 == null) return; y0 = null; if (raf){ cancelAnimationFrame(raf); raf = 0; }
       if (w.classList.contains('ready')){
-        busy = true; w.classList.add('spin'); w.style.height = '56px';
+        busy = true; w.classList.add('spin'); put(56, true);
         try { await refreshAll(); } catch {}
         busy = false;
       }
-      w.classList.remove('spin', 'ready'); w.style.height = '0px';
+      w.classList.remove('spin', 'ready'); put(0, true);
     });
   };
   ptr($('#list')); ptr($('#folders'));
@@ -2472,7 +2476,7 @@ if (MOBILE && !TABLET){
   const bot = document.createElement('div'); bot.id = 'pBot';
   bot.innerHTML = `<button class="pb round" data-p="filter" title="Filtrer">${ic('filter')}</button><label class="psr">${ic('search')}<input id="pq" placeholder="Recherche" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="pclr hidden" data-p="clear">${ic('x')}</button></label><button class="pb round" data-p="compose" title="Nouveau message">${ic('compose')}</button>`;
   $('#app').append(top, bot);
-  const syncTop = () => { top.querySelector('.ptl b').textContent = $('#ltitle').textContent; { const nu = (ST.items || []).filter(x => !x.seen).length; top.querySelector('.ptl small').textContent = nu ? T(nu + ' non lus') : ''; } R.classList.toggle('pscrolled', $('#list').scrollTop > 46);
+  const syncTop = () => { top.querySelector('.ptl b').textContent = $('#ltitle').textContent; { const nu = (ST.items || []).filter(x => !x.seen).length; top.querySelector('.ptl small').textContent = nu ? T(nu + ' non lus') : ''; } R.classList.toggle('pscrolled', $('#list').scrollTop > 44);
     top.querySelector('[data-p=select]').textContent = T(ST.selMode ? 'OK' : 'Sélectionner'); top.querySelector('[data-p=select]').classList.toggle('on', ST.selMode);
     bot.querySelector('[data-p=filter]').classList.toggle('on', ST.filter !== 'all'); };
   new MutationObserver(syncTop).observe($('#listCol'), { subtree: true, childList: true, characterData: true }); syncTop();
@@ -2493,7 +2497,7 @@ if (MOBILE && !TABLET){
     if (p === 'filter'){ const F = [['all', 'Tous'], ['unread', 'Non lus'], ['flagged', 'Suivis'], ['att', 'Pièces jointes']];
       menuBelow(b, F.map(([f, l]) => ({ ic: ST.filter === f ? 'check' : (f === 'unread' ? 'mail' : f === 'flagged' ? 'star' : f === 'att' ? 'clip' : 'inbox'), label: l, fn: () => { if (R.classList.contains('boxes')) setBoxes(false); ST.filter = f; renderList(); syncTop(); } }))); } });
   // grand titre qui se replie dans la barre du haut au défilement
-  $('#list').addEventListener('scroll', () => R.classList.toggle('pscrolled', $('#list').scrollTop > 46), { passive: true });
+  $('#list').addEventListener('scroll', () => { const on = $('#list').scrollTop > 44; if (on !== R.classList.contains('pscrolled')) R.classList.toggle('pscrolled', on); }, { passive: true });
 
   // feuille d'actions de la lecture (comme Mail : 4 grandes tuiles + liste)
   actionSheet = key => {
@@ -2527,7 +2531,14 @@ if (MOBILE && !TABLET){
 
   // transitions glissées (empilement à l'iPhone) : l'écran qui arrive glisse depuis la droite, celui d'avant revient depuis la gauche
   const EASE = 'cubic-bezier(.22,.9,.28,1)', DUR = 420;
-  const slide = (el, from, back) => el && el.animate(back ? [{ transform: 'translate3d(-28%,0,0)', opacity: .7 }, { transform: 'none', opacity: 1 }] : [{ transform: `translate3d(${from},0,0)`, boxShadow: '-12px 0 30px rgba(0,0,0,.35)' }, { transform: 'none', boxShadow: '0 0 0 rgba(0,0,0,0)' }], { duration: DUR, easing: EASE });
+  const slide = (el, from, back) => { if (!el) return;
+    const k0 = back ? 'translate3d(-28%,0,0)' : `translate3d(${from},0,0)`;
+    el.style.willChange = 'transform'; el.style.transform = k0; if (back) el.style.opacity = '.7';   // posé tout de suite : pas d'éclair
+    requestAnimationFrame(() => requestAnimationFrame(() => {   // après le rendu de l'écran : l'iPhone anime sur la carte graphique
+      el.style.transform = ''; el.style.opacity = '';
+      const a = el.animate(back ? [{ transform: k0, opacity: .7 }, { transform: 'translate3d(0,0,0)', opacity: 1 }] : [{ transform: k0 }, { transform: 'translate3d(0,0,0)' }], { duration: DUR, easing: EASE });
+      a.onfinish = a.oncancel = () => { el.style.willChange = ''; };
+    })); };
   let prev = { r: R.classList.contains('reading'), b: R.classList.contains('boxes') }, dragging = false;
   new MutationObserver(() => { const r = R.classList.contains('reading'), b = R.classList.contains('boxes');
     if (!dragging){
@@ -2545,14 +2556,14 @@ if (MOBILE && !TABLET){
     const r = R.classList.contains('reading'), b = R.classList.contains('boxes'); if (b) return;
     g = { x: t.clientX, y: t.clientY, el: r ? $('#viewCol') : $('#listCol'), under: r ? $('#listCol') : $('#side'), on: false, r }; }, { passive: true });
   document.addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-    if (!g.on){ if (Math.abs(dy) > 12 && Math.abs(dy) > dx){ g = null; return; } if (dx < 12) return; g.on = true; dragging = true; R.classList.add('edgedrag'); g.under.classList.add('under'); }
+    if (!g.on){ if (Math.abs(dy) > 12 && Math.abs(dy) > dx){ g = null; return; } if (dx < 12) return; g.on = true; dragging = true; R.classList.add('edgedrag'); g.under.classList.add('under'); g.el.style.willChange = g.under.style.willChange = 'transform'; }
     e.preventDefault(); const p = Math.max(0, dx), W = innerWidth;
     g.el.style.transition = 'none'; g.el.style.transform = `translate3d(${p}px,0,0)`;
     g.under.style.transition = 'none'; g.under.style.transform = `translate3d(${-W * .28 * (1 - p / W)}px,0,0)`; g.p = p; }, { passive: false });
   document.addEventListener('touchend', e => { if (!g) return; const s0 = g; g = null; if (!s0.on) return; const W = innerWidth, go = s0.p > W * .33;
     s0.el.style.transition = `transform .36s ${EASE}`; s0.under.style.transition = `transform .36s ${EASE}`;
     s0.el.style.transform = go ? `translate3d(${W}px,0,0)` : 'translate3d(0,0,0)'; s0.under.style.transform = go ? 'translate3d(0,0,0)' : `translate3d(${-W * .28}px,0,0)`;
-    setTimeout(() => { s0.el.style.cssText = ''; s0.under.style.transition = ''; s0.under.style.transform = ''; s0.under.classList.remove('under'); R.classList.remove('edgedrag');
+    setTimeout(() => { s0.el.style.cssText = ''; s0.under.style.transition = ''; s0.under.style.transform = ''; s0.under.style.willChange = ''; s0.under.classList.remove('under'); R.classList.remove('edgedrag');
       if (go){ if (s0.r) viewAction('back'); else setBoxes(true); } requestAnimationFrame(() => { dragging = false; }); }, 370); });
 }
 

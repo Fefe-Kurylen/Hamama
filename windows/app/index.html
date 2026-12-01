@@ -45,14 +45,14 @@ header{height:calc(var(--hh) + var(--sat));padding:var(--sat) 12px 0;display:fle
 .logo .mark{width:calc(var(--ib) - 6px);height:calc(var(--ib) - 6px);border-radius:min(9px,var(--rb));background:var(--accent);display:grid;place-items:center;color:#fff;box-shadow:0 2px 8px rgba(var(--accent-rgb),.2)}
 .logo .mark svg{width:calc(var(--is) - 3px);height:calc(var(--is) - 3px)}
 .spacer{flex:1}
-.btn{height:var(--ib);padding:0 14px;border-radius:var(--rb);display:inline-flex;align-items:center;gap:8px;font-weight:500;transition:.26s;white-space:nowrap;text-decoration:none}
+.btn{height:var(--ib);padding:0 14px;border-radius:var(--rb);display:inline-flex;align-items:center;gap:8px;font-weight:500;transition:background-color .26s,color .26s,border-color .26s,opacity .26s,transform .26s;white-space:nowrap;text-decoration:none}
 .btn:hover{background:var(--panel2)}
 .btn.ghost{border:1px solid var(--line2)}
 .btn.primary{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(var(--accent-rgb),.18)}
 .btn.primary:hover{filter:brightness(1.1);background:var(--accent)}
 .btn.danger{background:var(--danger);color:#fff}
 .btn:disabled{opacity:.45;cursor:default;filter:none}
-.ibtn{width:var(--ib);height:var(--ib);border-radius:var(--rb);display:grid;place-items:center;transition:.26s;color:var(--text);position:relative}
+.ibtn{width:var(--ib);height:var(--ib);border-radius:var(--rb);display:grid;place-items:center;transition:background-color .26s,color .26s,opacity .26s,transform .26s;color:var(--text);position:relative}
 .ibtn:hover{background:var(--panel2)}
 .ibtn:disabled{opacity:.3;cursor:default;background:none}
 .ibtn.on{background:rgba(var(--accent-rgb),.18);color:var(--accent)}
@@ -1057,7 +1057,8 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .mobile #list .it .pv{font-size:15px;line-height:1.35;margin-top:2px;color:var(--muted)}
 
 /* tirer pour actualiser */
-.ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none;transition:height .34s var(--soft)}
+.ptr{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;z-index:0;will-change:transform,opacity}
+#side{position:relative}
 .ptr i{width:24px;height:24px;border-radius:50%;border:2.5px solid rgba(128,128,128,.35);border-top-color:var(--accent);display:block;opacity:.55}
 .ptr.ready i{opacity:1}
 .ptr.spin i{animation:ptrspin .8s linear infinite;opacity:1}
@@ -1089,8 +1090,7 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .mobile:not(.tablet) #listCol{padding-top:56px!important}
 .mobile:not(.tablet) .lhead{padding-top:0!important}
 .mobile:not(.tablet):not(.reading) #toasts,.mobile:not(.tablet):not(.reading) .toasts{bottom:calc(var(--sab) + 76px)!important}
-.mobile:not(.tablet) .lhead{transition:max-height .48s cubic-bezier(.22,.9,.28,1),opacity .34s,padding .48s;max-height:110px;overflow:hidden}
-.mobile.pscrolled .lhead{max-height:0;opacity:0;padding-top:0!important;padding-bottom:0!important;border-bottom-color:transparent!important}
+.mobile:not(.tablet) #list>.lhead{margin:0 4px 4px}
 .mobile:not(.tablet) #ltitle{font-size:34px!important;font-weight:700!important;letter-spacing:-.02em}
 .mobile:not(.tablet) #lsub{font-size:13px!important;font-weight:400!important}
 .mobile:not(.tablet) .lhead #allReadBtn,.mobile:not(.tablet) .lhead #selModeBtn,.mobile:not(.tablet) #chips{display:none!important}
