@@ -1116,34 +1116,43 @@ function doSwipe(a, key){
   if (a === 'star') return act(i.flagged ? 'unstar' : 'star', [key]);
 }
 (() => {
-  let st = null, lp = null;
+  /* 01/12 : plus fluide — on ne déplace plus la ligne dans le DOM pendant le geste (iOS perdait le doigt → « accroche »),
+     fond d'action posé à côté en absolu, mouvement calé sur l'écran (requestAnimationFrame), défilement vertical bloqué pendant un balayage */
+  let st = null, lp = null, raf = 0;
   const L = $('#list');
+  const paint = () => { raf = 0; if (!st || !st.on) return; const dx = st.dx;
+    st.it.style.transform = `translate3d(${dx}px,0,0)`; st.bl.style.opacity = dx < 0 ? 1 : 0; st.br.style.opacity = dx > 0 ? 1 : 0;
+    const arm = Math.abs(dx) > 90; if (arm !== st.arm){ st.arm = arm; (dx < 0 ? st.bl : st.br).classList.toggle('arm', arm); if (arm && navigator.vibrate) navigator.vibrate(8); } };
   L.addEventListener('touchstart', e => {
     const it = e.target.closest('.it'); if (!it || e.touches.length > 1) return;
-    const t = e.touches[0]; st = { it, x: t.clientX, y: t.clientY, dx: 0, on: false };
-    clearTimeout(lp); lp = setTimeout(() => { if (st && !st.on && Math.abs(st.dx) < 8){ const r = it.getBoundingClientRect(); st.cancel = true; navigator.vibrate && navigator.vibrate(12); it.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: Math.min(t.clientX, innerWidth - 250), clientY: r.bottom })); } }, 520);
+    const t = e.touches[0]; st = { it, x: t.clientX, y: t.clientY, dx: 0, on: false, dead: false };
+    clearTimeout(lp); lp = setTimeout(() => { if (st && !st.on && !st.dead && Math.abs(st.dx) < 8){ const r = it.getBoundingClientRect(); st.cancel = true; navigator.vibrate && navigator.vibrate(12); it.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: Math.min(t.clientX, innerWidth - 250), clientY: r.bottom })); } }, 520);
   }, { passive: true });
   L.addEventListener('touchmove', e => {
-    if (!st) return; const t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y; st.dx = dx;
-    if (!st.on){ if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ clearTimeout(lp); st = null; return; } if (Math.abs(dx) < 12) return;
-      clearTimeout(lp); st.on = true; const i = itemOf(st.it.dataset.k);
-      const w = document.createElement('div'); w.className = 'swipewrap'; st.it.before(w); w.appendChild(st.it);
+    if (!st || st.dead) return; const t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (!st.on){
+      if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)){ clearTimeout(lp); st.dead = true; return; }   // défilement vertical : on laisse faire
+      if (Math.abs(dx) < 10) return;
+      clearTimeout(lp); st.on = true; const it = st.it, i = itemOf(it.dataset.k);
       const sl = swipeInfo(SET.swipeL, i), sr = swipeInfo(SET.swipeR, i);
-      w.insertAdjacentHTML('afterbegin', `<div class="swipebg l" style="background:${sl.c}">${ic(sl.ic)}<span>${T(sl.l)}</span></div><div class="swipebg r" style="background:${sr.c}">${ic(sr.ic)}<span>${T(sr.l)}</span></div>`);
-      st.wrap = w; st.it.classList.add('swiping'); }
-    st.wrap.querySelector('.l').style.opacity = dx < 0 ? 1 : 0; st.wrap.querySelector('.r').style.opacity = dx > 0 ? 1 : 0;
-    st.it.style.transform = `translateX(${dx}px)`;
-  }, { passive: true });
+      const bg = document.createElement('div'); bg.className = 'swipelayer';
+      bg.style.cssText = `top:${it.offsetTop}px;left:${it.offsetLeft}px;width:${it.offsetWidth}px;height:${it.offsetHeight}px`;
+      bg.innerHTML = `<div class="swipebg l" style="background:${sl.c}">${ic(sl.ic)}<span>${T(sl.l)}</span></div><div class="swipebg r" style="background:${sr.c}">${ic(sr.ic)}<span>${T(sr.l)}</span></div>`;
+      it.before(bg); st.bg = bg; st.bl = bg.firstChild; st.br = bg.lastChild; it.classList.add('swiping');
+      st.x = t.clientX - Math.sign(dx) * 10;   // pas de saut au démarrage
+    }
+    e.preventDefault();   // pendant un balayage, la liste ne défile pas
+    st.dx = t.clientX - st.x; if (!raf) raf = requestAnimationFrame(paint);
+  }, { passive: false });
   const end = () => {
-    clearTimeout(lp); if (!st) return; const s0 = st; st = null;
+    clearTimeout(lp); if (!st) return; const s0 = st; st = null; if (raf){ cancelAnimationFrame(raf); raf = 0; }
     if (!s0.on) return;
-    const key = s0.it.dataset.k, dx = s0.dx, wrap = s0.wrap, it = s0.it;
-    it.classList.remove('swiping'); it.style.transition = 'transform .2s';
-    const done = () => { if (wrap.isConnected){ wrap.before(it); wrap.remove(); } it.style.transform = ''; it.style.transition = ''; };
+    const key = s0.it.dataset.k, dx = s0.dx, it = s0.it, bg = s0.bg;
+    it.classList.remove('swiping'); it.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
+    const done = () => { bg.remove(); it.style.transform = ''; it.style.transition = ''; };
     const a = dx < -90 ? SET.swipeL : dx > 90 ? SET.swipeR : 'none';
-    if (a === 'trash' || a === 'archive'){ it.style.transform = `translateX(${dx < 0 ? -110 : 110}%)`; setTimeout(() => { done(); act(a, [key]); }, 180); }
-    else if (a !== 'none'){ it.style.transform = 'translateX(0)'; setTimeout(() => { done(); doSwipe(a, key); }, 200); }
-    else { it.style.transform = 'translateX(0)'; setTimeout(done, 210); }
+    if (a === 'trash' || a === 'archive'){ it.style.transform = `translate3d(${dx < 0 ? -110 : 110}%,0,0)`; setTimeout(() => { done(); act(a, [key]); }, 200); }
+    else { it.style.transform = 'translate3d(0,0,0)'; setTimeout(() => { done(); if (a !== 'none') doSwipe(a, key); }, 230); }
   };
   L.addEventListener('touchend', end); L.addEventListener('touchcancel', end);
   L.addEventListener('click', e => { if (st && st.cancel) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -2358,9 +2367,11 @@ if (MOBILE){
     const w = document.createElement('div'); w.className = 'ptr'; w.innerHTML = '<i></i>';
     box.parentElement.insertBefore(w, box);
     let y0 = null, d = 0, busy = false;
-    box.addEventListener('touchstart', e => { if (busy || box.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; }, { passive: true });
+    let x0 = 0;
+    box.addEventListener('touchstart', e => { if (busy || box.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; }, { passive: true });
     box.addEventListener('touchmove', e => {
       if (y0 == null) return; d = e.touches[0].clientY - y0;
+      if (Math.abs(e.touches[0].clientX - x0) > Math.abs(d)){ y0 = null; w.style.height = '0px'; return; }   // balayage d'un mail : pas d'actualisation
       if (d <= 0 || box.scrollTop > 0){ w.style.height = '0px'; return; }
       const h = Math.min(90, d * .5); w.style.transition = 'none'; w.style.height = h + 'px'; w.classList.toggle('ready', h >= 60);
       w.firstChild.style.transform = `rotate(${d * 2}deg)`;

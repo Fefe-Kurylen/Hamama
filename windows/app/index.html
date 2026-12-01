@@ -618,6 +618,10 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 .swipebg.r{justify-content:flex-start;background:var(--accent)}
 .swipewrap{position:relative}
 .swipewrap > .it{position:relative;z-index:1;background:var(--bg)}
+#list{position:relative}
+.swipelayer{position:absolute;z-index:0;pointer-events:none;border-radius:var(--rc);overflow:hidden}
+.it.swiping{position:relative;z-index:1;background:var(--bg);will-change:transform}
+.swipebg.arm svg{transform:scale(1.25);transition:transform .12s}
 
 /* ===== Actions au survol : icônes douces + petite animation à la couleur d'accent (18/11) ===== */
 .it:hover .qa{animation:qaIn .16s ease-out both}
@@ -700,7 +704,7 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 .mobile .modal .card{border-radius:24px 24px 18px 18px}
 /* fluidité : pas de délai au toucher, rendu des lignes hors écran différé */
 .mobile button,.mobile a,.mobile .it,.mobile .fold,.mobile label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.mobile .it{touch-action:pan-y;content-visibility:auto;contain-intrinsic-size:auto 86px}
+.mobile .it{touch-action:pan-y}
 .mobile #list,.mobile #side .fl,.mobile #view{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
 /* bandeau « images bloquées » sur téléphone : texte sur toute la largeur, boutons dessous */
