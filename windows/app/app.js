@@ -859,7 +859,7 @@ const CONTACTS = new Map(J('hamama-contacts', []));
 let contactsDirty = false;
 function learn(a, w = 0.2){
   if (!a || !a.address || !/@/.test(a.address)) return;
-  const k = a.address.toLowerCase(); if (/no-?reply|ne-pas-repondre|notification|mailer-daemon/.test(k)) return;
+  const k = a.address.toLowerCase(); if (/no[-_.]?reply|do[-_.]?not[-_.]?reply|ne-pas-repondre|notification|mailer-daemon/.test(k)) return;
   const c = CONTACTS.get(k) || [a.name || '', 0, 0];
   if (a.name && !c[0]) c[0] = a.name;
   c[1] = Math.min(999, c[1] + w); c[2] = Date.now(); CONTACTS.set(k, c); contactsDirty = true;
@@ -1063,7 +1063,7 @@ function itemHTML(i){
     : /code de|mot de passe|connexion|vérification|sécurité|password|security/.test(subj) ? ['#e5484d', 'Sécurité']
     : /billet|vol |train|hôtel|séjour|voyage/.test(subj) ? ['#2fa7b8', 'Voyage']
     : /promo|offre|soldes|réduction|-\s?\d+\s?%|black friday|newsletter/.test(subj) || /news|newsletter|marketing|promo|offre/.test(fromAddr) ? ['#db2777', 'Promo']
-    : /no-?reply|ne-pas-repondre|nepasrepondre|notification|notify|alert|mailer-daemon|info@|service|support|account|compte/.test(fromAddr) ? ['#6b7fa8', 'Notification']
+    : /no[-_.]?reply|do[-_.]?not[-_.]?reply|ne-pas-repondre|nepasrepondre|notification|notify|alert|mailer-daemon|info@|service|support|account|compte/.test(fromAddr) ? ['#6b7fa8', 'Notification']
     : /@(gmail|googlemail|hotmail|outlook|live|msn|yahoo|icloud|me|mac|wanadoo|orange|free|sfr|neuf|laposte|bbox|aol|protonmail|proton)\./.test(fromAddr) ? ['#16a34a', 'Perso'] : null;
   const chips = [auto, i.flagged && ['#d4a017', 'Suivi'], i.att && ['#7c8594', 'Pièce jointe'], i.answered && ['#4a8fe0', 'Répondu'],
     (ST.view && ST.view.uni || ST.search) && ST.accounts.length > 1 && a && [accColor(a), accLabel(a), 1]].filter(Boolean);
@@ -2468,11 +2468,11 @@ if (MOBILE){
 if (MOBILE && !TABLET){
   const R = document.documentElement;
   const top = document.createElement('div'); top.id = 'pTop';
-  top.innerHTML = `<button class="pb round" data-p="back" title="Boîtes">${ic('left')}</button><div class="ptl"><b></b><small></small></div><div class="sp"></div><button class="pb pill" data-p="select">Sélectionner</button><button class="pb round" data-p="more" title="Plus d’actions">${ic('dots')}</button>`;
+  top.innerHTML = `<button class="pb round" data-p="back" title="Boîtes">${ic('left')}</button><div class="ptl"><b></b><small></small></div><button class="pb pill" data-p="select">Sélectionner</button><button class="pb round" data-p="more" title="Plus d’actions">${ic('dots')}</button>`;
   const bot = document.createElement('div'); bot.id = 'pBot';
   bot.innerHTML = `<button class="pb round" data-p="filter" title="Filtrer">${ic('filter')}</button><label class="psr">${ic('search')}<input id="pq" placeholder="Recherche" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="pclr hidden" data-p="clear">${ic('x')}</button></label><button class="pb round" data-p="compose" title="Nouveau message">${ic('compose')}</button>`;
   $('#app').append(top, bot);
-  const syncTop = () => { top.querySelector('.ptl b').textContent = $('#ltitle').textContent; top.querySelector('.ptl small').innerHTML = $('#lsub').innerHTML;
+  const syncTop = () => { top.querySelector('.ptl b').textContent = $('#ltitle').textContent; { const nu = (ST.items || []).filter(x => !x.seen).length; top.querySelector('.ptl small').textContent = nu ? T(nu + ' non lus') : ''; } R.classList.toggle('pscrolled', $('#list').scrollTop > 46);
     top.querySelector('[data-p=select]').textContent = T(ST.selMode ? 'OK' : 'Sélectionner'); top.querySelector('[data-p=select]').classList.toggle('on', ST.selMode);
     bot.querySelector('[data-p=filter]').classList.toggle('on', ST.filter !== 'all'); };
   new MutationObserver(syncTop).observe($('#listCol'), { subtree: true, childList: true, characterData: true }); syncTop();

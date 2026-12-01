@@ -1078,9 +1078,9 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .pb.round svg{width:22px;height:22px;stroke-width:2.1}
 .pb.pill{height:44px;padding:0 18px;border-radius:22px;font-size:16px;font-weight:600}
 .pb.on{background:var(--accent);color:#fff;border-color:transparent}
-#pTop .ptl{position:absolute;left:70px;right:150px;top:calc(var(--sat) + 8px);display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(6px);transition:opacity .42s,transform .42s;pointer-events:none;overflow:hidden}
+#pTop .ptl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px;opacity:0;transform:translateY(6px);transition:opacity .42s,transform .42s;pointer-events:none;overflow:hidden}
 #pTop .ptl b{font-size:16px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#pTop .ptl small{font-size:11.5px;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#pTop .ptl small{font-size:12.5px;line-height:1.2;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #pTop .ptl small .unp{font-size:10.5px;padding:1px 6px}
 .mobile.pscrolled #pTop .ptl{opacity:1;transform:none}
 #pTop .sp{flex:1}
@@ -1096,10 +1096,13 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .mobile:not(.tablet) .lhead #allReadBtn,.mobile:not(.tablet) .lhead #selModeBtn,.mobile:not(.tablet) #chips{display:none!important}
 .mobile:not(.tablet) #list{padding-bottom:calc(var(--sab) + 92px)!important}
 /* lignes de mail aux tailles de Mail */
-.mobile:not(.tablet) #list .it{padding:10px 14px 10px 10px!important;gap:10px}
+.mobile:not(.tablet) #list .it{padding:14px 16px 14px 10px!important;gap:12px}
+.mobile:not(.tablet) #list .it .bd{display:flex;flex-direction:column;gap:3px}
+.mobile:not(.tablet) #list .it .fr,.mobile:not(.tablet) #list .it .sb{line-height:1.25!important}
+.mobile:not(.tablet) #list .it .tags{margin-top:5px!important}
 .mobile:not(.tablet) #list .it .av{width:36px!important;height:36px!important;font-size:13.5px!important;font-weight:600!important}
 .mobile:not(.tablet) #list .it.unread::before{left:16px!important;top:max(50%, 58px)!important;width:9px!important;height:9px!important}
-.mobile:not(.tablet) #list .it::after{left:56px!important}
+.mobile:not(.tablet) #list .it::after{left:58px!important}
 .mobile:not(.tablet) #list .it .fr{font-size:17px!important;font-weight:600!important}
 .mobile:not(.tablet) #list .it.unread .fr{font-weight:700!important}
 .mobile:not(.tablet) #list .it .dt{font-size:15px!important;font-weight:400!important;color:var(--muted)!important}
@@ -1114,11 +1117,11 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 /* barre flottante du bas */
 .mobile:not(.tablet) #pBot{display:flex;position:fixed;left:12px;right:12px;bottom:calc(var(--sab) + 8px);z-index:40;align-items:center;gap:10px}
 .mobile.reading #pBot,.mobile:has(#composer:not(.hidden)) #pBot,.mobile:has(#composer:not(.hidden)) #pTop{display:none}
-#pBot .psr{flex:1;height:48px;border-radius:24px;display:flex;align-items:center;gap:8px;padding:0 14px;background:color-mix(in srgb,var(--text) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--text) 10%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.28);color:var(--muted)}
+#pBot .psr{flex:1 1 0;min-width:0;height:48px;border-radius:24px;display:flex;align-items:center;gap:8px;padding:0 14px;background:color-mix(in srgb,var(--text) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--text) 10%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.28);color:var(--muted)}
 #pBot .psr svg{width:20px;height:20px;flex:none}
 #pBot .psr input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:17px}
 #pBot .psr input::placeholder{color:var(--muted)}
-#pBot .pclr{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--text) 22%,transparent);color:var(--bg)}
+#pBot .pclr{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--text) 22%,transparent);color:var(--bg)}
 #pBot .pclr svg{width:14px;height:14px;stroke-width:3}
 #pBot .pb.round{width:48px;height:48px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
 .mobile.boxes #side .fl{padding-bottom:calc(var(--sab) + 92px)!important}

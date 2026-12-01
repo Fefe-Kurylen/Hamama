@@ -77,6 +77,14 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   const D = path.join(__dirname, 'tour'); let si = 10;
   const shot = async n => { await page.waitForTimeout(450); await page.screenshot({ path: path.join(D, String(si++) + '-' + n + '.png') }); };
   const back = async () => { const b = page.locator('.vtop [data-v=back]'); if (await b.count()) await b.tap(); await page.waitForTimeout(400); };
+  // titre replié au défilement + recherche (bug du haut, 01/12)
+  await page.evaluate(() => document.getElementById('list').scrollTo(0, 300));
+  await page.waitForTimeout(700); await page.screenshot({ path: path.join(D, '00-liste-defilee.png') });
+  check(await page.evaluate(() => { const a = document.querySelector('#pTop .ptl').getBoundingClientRect(), b = document.querySelector('#pTop [data-p=select]').getBoundingClientRect(); return a.right <= b.left + 1; }), 'petit titre sans chevauchement');
+  await page.fill('#pq', 'Hamama'); await page.waitForTimeout(1500); await page.screenshot({ path: path.join(D, '00-recherche.png') });
+  check(await page.evaluate(() => document.querySelector('#pBot [data-p=compose]').getBoundingClientRect().right <= innerWidth), 'bouton Écrire visible pendant la recherche');
+  await page.fill('#pq', ''); await page.evaluate(() => document.getElementById('pq').dispatchEvent(new Event('input'))); await page.waitForTimeout(1200);
+  await page.evaluate(() => document.getElementById('list').scrollTo(0, 0)); await page.waitForTimeout(500);
   const esc = async () => { await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await page.waitForTimeout(300); };
   await shot('liste');
   await page.tap('#pTop [data-p=select]'); await page.locator('#list .it').nth(1).tap(); await shot('selection'); await page.tap('#pTop [data-p=select]').catch(() => {}); await esc();
