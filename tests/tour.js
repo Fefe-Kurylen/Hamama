@@ -79,30 +79,30 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   const back = async () => { const b = page.locator('.vtop [data-v=back]'); if (await b.count()) await b.tap(); await page.waitForTimeout(400); };
   const esc = async () => { await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await page.waitForTimeout(300); };
   await shot('liste');
-  await page.tap('#selModeBtn'); await page.locator('#list .it').nth(1).tap(); await shot('selection'); await page.tap('#selModeBtn').catch(() => {}); await esc();
+  await page.tap('#pTop [data-p=select]'); await page.locator('#list .it').nth(1).tap(); await shot('selection'); await page.tap('#pTop [data-p=select]').catch(() => {}); await esc();
   await page.locator('#list .it').nth(2).dispatchEvent('contextmenu'); await shot('menu-appui-long'); await esc();
-  await page.tap('#chips [data-f=unread]'); await shot('filtre-non-lus'); await page.tap('#chips [data-f=all]');
-  await page.tap('#q'); await page.keyboard.type('planning'); await page.keyboard.press('Enter'); await page.waitForTimeout(1500); await shot('recherche');
-  await page.fill('#q', ''); await page.keyboard.press('Enter'); await page.waitForTimeout(800); await page.locator('#q').blur();
+  await page.tap('#pBot [data-p=filter]'); await shot('filtre-menu'); await page.locator('.menu button', { hasText: 'Non lus' }).first().tap(); await shot('filtre-non-lus'); await page.evaluate(() => { document.querySelector('#chips [data-f=all]').click(); });
+  await page.tap('#pq'); await page.keyboard.type('planning'); await page.keyboard.press('Enter'); await page.waitForTimeout(1500); await shot('recherche');
+  await page.tap('#pBot [data-p=clear]'); await page.waitForTimeout(800);
   for (const [t, n] of [['Sabrine', 'lecture-texte'], ['Planning', 'lecture-tableau-pj'], ['Leboncoin', 'lecture-images-bloquees'], ['Paddle', 'lecture-newsletter'], ['Stripe', 'lecture-stripe'], ['Agence', 'lecture-image-jointe']]){
     await page.locator('#list .it', { hasText: t }).first().tap(); await page.waitForTimeout(1300); await shot(n);
     if (n === 'lecture-texte'){ await page.evaluate(() => document.getElementById('vscroll').scrollTo(0, 9999)); await shot('lecture-texte-bas'); }
     await back();
   }
   await page.locator('#list .it', { hasText: 'Planning' }).first().tap(); await page.waitForTimeout(1000);
-  await page.tap('.vtop [data-v=more]'); await shot('lecture-menu-plus'); await esc();
+  await page.tap('.vbot [data-v=sheet]'); await page.waitForTimeout(600); await shot('lecture-feuille'); await page.tap('.asheet .asb', { position: { x: 20, y: 20 } }); await page.waitForTimeout(500);
   await page.tap('.vbot [data-v=move]'); await shot('deplacer'); await esc();
-  await page.tap('.vbot [data-v=reply]'); await page.waitForSelector('#composer'); await shot('reponse');
+  await page.tap('.vbot [data-v=sheet]'); await page.waitForTimeout(500); await page.tap('.asheet [data-s=reply]'); await page.waitForTimeout(300); await page.waitForSelector('#composer'); await shot('reponse');
   await page.tap('.qmore').catch(() => {}); await shot('reponse-citation');
   await page.tap('#composer [data-c=close]'); await page.waitForTimeout(700);
-  await page.tap('.vbot [data-v=all]'); await page.waitForSelector('#composer'); await shot('reponse-tous'); await page.tap('#composer [data-c=close]'); await page.waitForTimeout(700);
-  await page.tap('.vbot [data-v=fwd]'); await page.waitForSelector('#composer'); await shot('transfert'); await page.tap('#composer [data-c=close]'); await page.waitForTimeout(700);
+  await page.tap('.vbot [data-v=sheet]'); await page.waitForTimeout(500); await page.tap('.asheet [data-s=all]'); await page.waitForTimeout(300); await page.waitForSelector('#composer'); await shot('reponse-tous'); await page.tap('#composer [data-c=close]'); await page.waitForTimeout(700);
+  await page.tap('.vbot [data-v=sheet]'); await page.waitForTimeout(500); await page.tap('.asheet [data-s=fwd]'); await page.waitForTimeout(300); await page.waitForSelector('#composer'); await shot('transfert'); await page.tap('#composer [data-c=close]'); await page.waitForTimeout(700);
   await back();
-  await page.tap('#compose'); await page.waitForSelector('#composer'); await page.tap('#composer [data-cc]').catch(() => {});
+  await back(); await page.tap('#pBot [data-p=compose]'); await page.waitForSelector('#composer'); await page.tap('#composer [data-cc]').catch(() => {});
   await page.locator('[data-f=to] input').fill('sab'); await page.waitForTimeout(600); await shot('nouveau-autocompletion');
   await page.locator('[data-f=to] input').fill('test@exemple.fr'); await page.keyboard.press('Enter'); await page.tap('#cSubj'); await page.keyboard.type('Essai'); await page.tap('#ed'); await page.keyboard.type('Bonjour, voici un essai.'); await shot('nouveau-rempli');
   await page.tap('#composer [data-c=close]'); await page.waitForTimeout(900);
-  await page.tap('#sideBtn'); await page.waitForTimeout(500); await shot('boites');
+  await page.tap('#pTop [data-p=back]'); await page.waitForTimeout(700); await shot('boites');
   await page.tap('.bxbtn'); await page.waitForTimeout(700);
   for (const t of ['look', 'list', 'read', 'write', 'accounts', 'blocked', 'notif', 'lang', 'about']){ await page.tap(`[data-tab=${t}]`).catch(() => {}); await shot('reglages-' + t); }
   await page.tap(`[data-tab=look]`); await page.tap('[data-th=clair]').catch(() => {}); await page.waitForTimeout(400); await esc(); await page.locator('.modal [data-close], .modal .btn.primary').last().tap().catch(() => {}); await page.waitForTimeout(400); await shot('boites-clair');

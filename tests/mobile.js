@@ -91,7 +91,7 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   await page.screenshot({ path: path.join(__dirname, 'shots', 'mob-3-liste.png') });
 
   // --- bouton Retour → liste des boîtes, puis on y retourne ---
-  await page.tap('#sideBtn');
+  await page.tap('#pTop [data-p=back]');
   await page.waitForTimeout(400);
   check(await page.evaluate(() => document.documentElement.classList.contains('boxes')), 'bouton Retour → liste des boîtes');
   await page.screenshot({ path: path.join(__dirname, 'shots', 'mob-4-dossiers.png') });
@@ -126,9 +126,28 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   const after = await page.locator('#list .it').count();
   check(after === before - 1, `balayage gauche → supprimé (${before} → ${after})`);
   await page.screenshot({ path: path.join(__dirname, 'shots', 'mob-6-archive.png') });
+  // balayage à mi-course → boutons ronds qui restent ouverts, puis toucher la ligne les referme
+  const b2 = await page.locator('#list .it').first().boundingBox();
+  { const cdp = await ctx.newCDPSession(page); const y = b2.y + b2.height / 2, x0 = b2.x + b2.width - 30;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 - 16 * i, y }] }); await page.waitForTimeout(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+  await page.waitForTimeout(600);
+  check(await page.evaluate(() => !!document.querySelector('.swipelayer.open [data-sa=move]')), 'balayage à mi-course → boutons ronds Options / Déplacer / Supprimer');
+  await page.screenshot({ path: path.join(__dirname, 'shots', 'mob-6b-boutons.png') });
+  await page.locator('#list .it').first().tap(); await page.waitForTimeout(600);
+  check(await page.evaluate(() => !document.querySelector('.swipelayer') && !document.documentElement.classList.contains('reading')), 'toucher la ligne → boutons refermés (sans ouvrir le mail)');
+  // feuille d'actions de la lecture
+  await page.locator('#list .it').first().tap(); await page.waitForTimeout(1200);
+  await page.tap('.vbot [data-v=sheet]'); await page.waitForTimeout(600);
+  check(await page.evaluate(() => document.querySelectorAll('.asheet .asg button').length === 4), 'lecture → feuille Répondre / Répondre à tous / Transférer / Corbeille');
+  await page.screenshot({ path: path.join(__dirname, 'shots', 'mob-6c-feuille.png') });
+  await page.tap('.asheet .asb', { position: { x: 20, y: 20 } }); await page.waitForTimeout(600);
+  check(await page.evaluate(() => window.__back() === false), 'retour à la liste');
+  await page.waitForTimeout(500);
 
   // --- rédaction plein écran + envoi ---
-  await page.tap('#compose');
+  await page.tap('#pBot [data-p=compose]');
   await page.waitForSelector('#composer', { timeout: 5000 });
   const cw = await page.evaluate(() => document.querySelector('#composer').getBoundingClientRect().width);
   check(cw >= 380, `rédaction en plein écran (${Math.round(cw)} px)`);

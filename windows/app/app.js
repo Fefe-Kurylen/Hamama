@@ -63,6 +63,19 @@ const I18N = {
 "Suivi":["Starred","Destacado","Markiert","Speciale","Com estrela","مميّز"],
 "Pièce jointe":["Attachment","Adjunto","Anhang","Allegato","Anexo","مرفق"],
 "{0} non lus":["{0} unread","{0} sin leer","{0} ungelesen","{0} non letti","{0} não lidos","{0} غير مقروءة"],
+"Sélectionner":["Select","Seleccionar","Auswählen","Seleziona","Selecionar","تحديد"],
+"OK":["Done","OK","Fertig","Fine","OK","تم"],
+"Recherche":["Search","Buscar","Suchen","Cerca","Pesquisar","بحث"],
+"Filtrer":["Filter","Filtrar","Filtern","Filtra","Filtrar","تصفية"],
+"Message précédent":["Previous message","Mensaje anterior","Vorherige Nachricht","Messaggio precedente","Mensagem anterior","الرسالة السابقة"],
+"Message suivant":["Next message","Mensaje siguiente","Nächste Nachricht","Messaggio successivo","Próxima mensagem","الرسالة التالية"],
+"Répondre, transférer…":["Reply, forward…","Responder, reenviar…","Antworten, weiterleiten…","Rispondi, inoltra…","Responder, encaminhar…","رد، إعادة توجيه…"],
+"Options":["Options","Opciones","Optionen","Opzioni","Opções","خيارات"],
+"Rendez-vous":["Appointment","Cita","Termin","Appuntamento","Consulta","موعد"],
+"Commande":["Order","Pedido","Bestellung","Ordine","Pedido","طلب"],
+"Facture":["Invoice","Factura","Rechnung","Fattura","Fatura","فاتورة"],
+"Sécurité":["Security","Seguridad","Sicherheit","Sicurezza","Segurança","أمان"],
+"Voyage":["Travel","Viaje","Reise","Viaggio","Viagem","سفر"],
 "Répondu":["Replied","Respondido","Beantwortet","Risposto","Respondida","تم الرد"],
 "Retour à la liste (Échap)":["Back to list (Esc)","Volver a la lista (Esc)","Zurück zur Liste (Esc)","Torna all’elenco (Esc)","Voltar à lista (Esc)","العودة إلى القائمة (Esc)"],
 "Plus d’actions":["More actions","Más acciones","Weitere Aktionen","Altre azioni","Mais ações","إجراءات أخرى"],
@@ -555,6 +568,8 @@ if (LANG !== 'fr'){
 
 /* ================= Icônes (trait fin, style Pyramid) ================= */
 const ICON = {
+  up:'<path d="m6 15 6-6 6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+  compose:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 8 16l1.2-4z"/>',
   plane:'<path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
@@ -774,7 +789,9 @@ if (!SET.us10){ if (SET.undoSend === '5') SET.undoSend = '10'; SET.us10 = 1; }  
 if (!SET.mb2){ SET.mailbg = 'theme'; SET.mb2 = 1; }   // 18/11 : messages affichés sur le fond de l’appli (comme Mailbird)
 const ZOOMS = { s:.9, m:1, l:1.1, xl:1.25 };
 const UI_FONTS = ['Inter','Segoe UI','Arial','Calibri','Verdana','Tahoma','Trebuchet MS','Georgia'];
-const uiFont = () => SET.uifont === 'Inter' || !UI_FONTS.includes(SET.uifont) ? 'Inter' : `"${SET.uifont}"`;
+// 01/12 : sur téléphone, la police par défaut est celle du système (SF Pro sur iPhone, Roboto sur Android), comme Mail d'Apple
+const SYS_FONT = '-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,Roboto,"Segoe UI",sans-serif';
+const uiFont = () => SET.uifont === 'Inter' || !UI_FONTS.includes(SET.uifont) ? (MOBILE && !TABLET ? SYS_FONT : 'Inter') : `"${SET.uifont}"`;
 function setAccent(hex){
   const n = parseInt(hex.slice(1), 16), r = document.documentElement;
   r.style.setProperty('--accent', hex); r.style.setProperty('--accent-rgb', `${n>>16&255},${n>>8&255},${n&255}`);
@@ -1036,7 +1053,13 @@ function itemHTML(i){
     read: `<button class="ibtn" data-q="${i.seen ? 'unread' : 'read'}" title="${i.seen ? 'Marquer comme non lu (U)' : 'Marquer comme lu (U)'}">${ic(i.seen ? 'mail' : 'mail-open')}</button>`,
     trash: `<button class="ibtn del qdel" data-q="trash" title="Supprimer (Suppr)">${ic('qtrash')}</button>`
   }[q] || '').replace('<button ', `<button style="--n:${n}" `)).join('');
-  const chips = [i.flagged && ['#d4a017', 'Suivi'], i.att && ['#3d9579', 'Pièce jointe'], i.answered && ['#4a8fe0', 'Répondu'],
+  const subj = String(i.subject || '').toLowerCase();
+  const auto = /rendez-vous|\brdv\b|consultation|doctolib|réservation confirmée/.test(subj) ? ['#8b5cf6', 'Rendez-vous']
+    : /facture|relevé|paiement|prélèvement|échéance|invoice/.test(subj) ? ['#0ea5a4', 'Facture']
+    : /commande|livraison|colis|expédi|order/.test(subj) ? ['#e8742e', 'Commande']
+    : /code de|mot de passe|connexion|vérification|sécurité|password|security/.test(subj) ? ['#e5484d', 'Sécurité']
+    : /billet|vol |train|hôtel|séjour|voyage/.test(subj) ? ['#2fa7b8', 'Voyage'] : null;
+  const chips = [auto, i.flagged && ['#d4a017', 'Suivi'], i.att && ['#3d9579', 'Pièce jointe'], i.answered && ['#4a8fe0', 'Répondu'],
     (ST.view && ST.view.uni || ST.search) && ST.accounts.length > 1 && a && [accColor(a), accLabel(a), 1]].filter(Boolean);
   const tags = chips.length ? `<div class="tags">${chips.map(([c, l, raw]) => `<span class="tg" style="--tc:${c}"${raw ? ' data-notr' : ''}>${esc(raw ? l : T(l))}</span>`).join('')}</div>` : '';
   return `<div class="${cls}" data-k="${esc(i.key)}" draggable="true">
@@ -1122,49 +1145,79 @@ function swipeInfo(a, i){
 function doSwipe(a, key){
   const i = itemOf(key); if (!i) return;
   if (a === 'move') return pickFolder([key]);
+  if (a === 'unread') return act('unread', [key]);
   if (a === 'read') return act(i.seen ? 'unread' : 'read', [key]);
   if (a === 'star') return act(i.flagged ? 'unstar' : 'star', [key]);
 }
 (() => {
-  /* 01/12 : plus fluide — on ne déplace plus la ligne dans le DOM pendant le geste (iOS perdait le doigt → « accroche »),
-     fond d'action posé à côté en absolu, mouvement calé sur l'écran (requestAnimationFrame), défilement vertical bloqué pendant un balayage */
-  let st = null, lp = null, raf = 0;
-  const L = $('#list');
-  const paint = () => { raf = 0; if (!st || !st.on) return; const dx = st.dx;
-    st.it.style.transform = `translate3d(${dx}px,0,0)`; st.bl.style.opacity = dx < 0 ? 1 : 0; st.br.style.opacity = dx > 0 ? 1 : 0;
-    const arm = Math.abs(dx) > 90; if (arm !== st.arm){ st.arm = arm; (dx < 0 ? st.bl : st.br).classList.toggle('arm', arm); if (arm && navigator.vibrate) navigator.vibrate(8); } };
+  /* 01/12 (v2, comme Mail d'Apple iOS 26) : la ligne suit le doigt, révèle des boutons ronds (Options, Déplacer, Supprimer à droite ;
+     action de droite + Lu / Non lu à gauche), reste ouverte si on relâche à mi-course, balayage complet = action directe.
+     Ressort doux (0,42 s), rien n'est déplacé dans le DOM pendant le geste (iOS ne perd plus le doigt). */
+  let st = null, lp = null, raf = 0, open = null;
+  const L = $('#list'), BW = 66;
+  const EASE = 'cubic-bezier(.22,.9,.28,1)';
+  const btnsR = i => { const main = SET.swipeL === 'none' || SET.swipeL === 'move' ? 'trash' : SET.swipeL;
+    return [['more', '#8e8e93', 'dots', 'Options'], ['move', '#4a8fe0', 'folder-in', 'Déplacer'], [main, swipeInfo(main, i).c, swipeInfo(main, i).ic, swipeInfo(main, i).l]]; };
+  const btnsL = i => { const r = SET.swipeR === 'none' ? 'move' : SET.swipeR, rd = i && !i.seen;
+    return [[rd ? 'read' : 'unread', 'var(--accent)', rd ? 'mail-open' : 'mail', rd ? 'Lu' : 'Non lu'], ...(r === 'read' || r === 'unread' ? [] : [[r, swipeInfo(r, i).c, swipeInfo(r, i).ic, swipeInfo(r, i).l]])]; };
+  const html = arr => arr.map(([a, c, icn, l]) => `<button data-sa="${a}"><i style="background:${c}">${ic(icn)}</i><span>${T(l)}</span></button>`).join('');
+  const close = (o = open, now) => { if (!o) return; const { it, bg } = o; if (open === o) open = null;
+    it.style.transition = now ? '' : `transform .42s ${EASE}`; it.style.transform = 'translate3d(0,0,0)';
+    setTimeout(() => { bg.remove(); it.style.transition = ''; it.style.transform = ''; it.classList.remove('swiping'); }, now ? 0 : 430); };
+  const layer = it => { const i = itemOf(it.dataset.k), bg = document.createElement('div'); bg.className = 'swipelayer';
+    bg.style.cssText = `top:${it.offsetTop}px;left:${it.offsetLeft}px;width:${it.offsetWidth}px;height:${it.offsetHeight}px`;
+    bg.innerHTML = `<div class="sl l">${html(btnsL(i))}</div><div class="sl r">${html(btnsR(i))}</div>`; it.before(bg); it.classList.add('swiping'); return bg; };
+  const paint = () => { raf = 0; if (!st || !st.on) return; const W = st.it.offsetWidth, wr = st.nr * BW + 10, wl = st.nl * BW + 10;
+    let dx = st.dx; const lim = dx < 0 ? -W : W; if (Math.abs(dx) > W * .85) dx = lim * .85 + (dx - lim * .85) * .35;   // résistance au bout
+    st.it.style.transform = `translate3d(${dx}px,0,0)`;
+    const side = dx < 0 ? st.bg.querySelector('.sl.r') : st.bg.querySelector('.sl.l'), other = dx < 0 ? st.bg.querySelector('.sl.l') : st.bg.querySelector('.sl.r');
+    other.style.opacity = 0; side.style.opacity = 1; const w = dx < 0 ? wr : wl, p = Math.min(1, Math.abs(dx) / w);
+    side.querySelectorAll('i').forEach((b, k, all) => { b.style.transform = `scale(${.4 + .6 * Math.min(1, p * 1.15 - (dx < 0 ? all.length - 1 - k : k) * .08)})`; });
+    const full = Math.abs(dx) > W * .55; if (full !== st.full){ st.full = full; side.classList.toggle('full', full); if (navigator.vibrate) navigator.vibrate(full ? 10 : 0); } };
   L.addEventListener('touchstart', e => {
     const it = e.target.closest('.it'); if (!it || e.touches.length > 1) return;
-    const t = e.touches[0]; st = { it, x: t.clientX, y: t.clientY, dx: 0, on: false, dead: false };
-    clearTimeout(lp); lp = setTimeout(() => { if (st && !st.on && !st.dead && Math.abs(st.dx) < 8){ const r = it.getBoundingClientRect(); st.cancel = true; navigator.vibrate && navigator.vibrate(12); it.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: Math.min(t.clientX, innerWidth - 250), clientY: r.bottom })); } }, 520);
+    if (open && open.it !== it){ close(); st = { dead: true }; return; }
+    const t = e.touches[0]; st = { it, x: t.clientX, y: t.clientY, dx: 0, on: false, dead: false, base: open && open.it === it ? open.off : 0 };
+    clearTimeout(lp); lp = setTimeout(() => { if (st && !st.on && !st.dead && Math.abs(st.dx) < 8 && !open){ const r = it.getBoundingClientRect(); st.cancel = true; navigator.vibrate && navigator.vibrate(12); it.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: Math.min(t.clientX, innerWidth - 250), clientY: r.bottom })); } }, 520);
   }, { passive: true });
   L.addEventListener('touchmove', e => {
     if (!st || st.dead) return; const t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
     if (!st.on){
-      if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)){ clearTimeout(lp); st.dead = true; return; }   // défilement vertical : on laisse faire
+      if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)){ clearTimeout(lp); st.dead = true; if (open) close(); return; }
       if (Math.abs(dx) < 10) return;
       clearTimeout(lp); st.on = true; const it = st.it, i = itemOf(it.dataset.k);
-      const sl = swipeInfo(SET.swipeL, i), sr = swipeInfo(SET.swipeR, i);
-      const bg = document.createElement('div'); bg.className = 'swipelayer';
-      bg.style.cssText = `top:${it.offsetTop}px;left:${it.offsetLeft}px;width:${it.offsetWidth}px;height:${it.offsetHeight}px`;
-      bg.innerHTML = `<div class="swipebg l" style="background:${sl.c}">${ic(sl.ic)}<span>${T(sl.l)}</span></div><div class="swipebg r" style="background:${sr.c}">${ic(sr.ic)}<span>${T(sr.l)}</span></div>`;
-      it.before(bg); st.bg = bg; st.bl = bg.firstChild; st.br = bg.lastChild; it.classList.add('swiping');
-      st.x = t.clientX - Math.sign(dx) * 10;   // pas de saut au démarrage
+      if (open && open.it === it){ st.bg = open.bg; open = null; } else st.bg = layer(it);
+      st.nr = btnsR(i).length; st.nl = btnsL(i).length; it.style.transition = 'none';
+      st.x = t.clientX - st.base - Math.sign(dx) * 10;
     }
-    e.preventDefault();   // pendant un balayage, la liste ne défile pas
-    st.dx = t.clientX - st.x; if (!raf) raf = requestAnimationFrame(paint);
+    e.preventDefault(); st.dx = t.clientX - st.x; if (!raf) raf = requestAnimationFrame(paint);
   }, { passive: false });
   const end = () => {
     clearTimeout(lp); if (!st) return; const s0 = st; st = null; if (raf){ cancelAnimationFrame(raf); raf = 0; }
-    if (!s0.on) return;
-    const key = s0.it.dataset.k, dx = s0.dx, it = s0.it, bg = s0.bg;
-    it.classList.remove('swiping'); it.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
-    const done = () => { bg.remove(); it.style.transform = ''; it.style.transition = ''; };
-    const a = dx < -90 ? SET.swipeL : dx > 90 ? SET.swipeR : 'none';
-    if (a === 'trash' || a === 'archive'){ it.style.transform = `translate3d(${dx < 0 ? -110 : 110}%,0,0)`; setTimeout(() => { done(); act(a, [key]); }, 200); }
-    else { it.style.transform = 'translate3d(0,0,0)'; setTimeout(() => { done(); if (a !== 'none') doSwipe(a, key); }, 230); }
+    if (s0.dead || !s0.on) return;
+    const { it, bg } = s0, key = it.dataset.k, W = it.offsetWidth, dx = s0.dx, i = itemOf(key);
+    it.style.transition = `transform .42s ${EASE}`;
+    if (Math.abs(dx) > W * .55){   // balayage complet : action directe
+      const a = dx < 0 ? btnsR(i)[2][0] : btnsL(i)[btnsL(i).length - 1][0];
+      if (a === 'trash' || a === 'archive' || a === 'junk'){ it.style.transform = `translate3d(${dx < 0 ? -W : W}px,0,0)`; setTimeout(() => { bg.remove(); it.style.transform = ''; it.style.transition = ''; it.classList.remove('swiping'); act(a, [key]); }, 300); }
+      else { close({ it, bg }); setTimeout(() => doSwipe(a, key), 200); }
+      return;
+    }
+    const w = (dx < 0 ? s0.nr : s0.nl) * BW + 10;
+    if (Math.abs(dx) > w * .45){ const off = dx < 0 ? -w : w; it.style.transform = `translate3d(${off}px,0,0)`; open = { it, bg, off };
+      const side = bg.querySelector(dx < 0 ? '.sl.r' : '.sl.l'); side.querySelectorAll('i').forEach(b => { b.style.transition = `transform .42s ${EASE}`; b.style.transform = 'scale(1)'; }); bg.classList.add('open'); }
+    else close({ it, bg });
   };
   L.addEventListener('touchend', end); L.addEventListener('touchcancel', end);
+  L.addEventListener('click', e => {   // bouton rond touché (ou toucher la ligne ouverte = la refermer)
+    const b = e.target.closest('.swipelayer [data-sa]');
+    if (b && open){ e.stopPropagation(); const key = open.it.dataset.k, a = b.dataset.sa, o = open;
+      if (a === 'more'){ close(o); const r = o.it.getBoundingClientRect(); setTimeout(() => o.it.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 20, clientY: r.bottom })), 250); return; }
+      if (a === 'trash' || a === 'archive' || a === 'junk'){ o.it.style.transition = `transform .3s ${EASE}`; o.it.style.transform = `translate3d(${-o.it.offsetWidth}px,0,0)`; open = null; setTimeout(() => { o.bg.remove(); o.it.style.transform = ''; o.it.style.transition = ''; o.it.classList.remove('swiping'); act(a, [key]); }, 280); return; }
+      close(o); setTimeout(() => doSwipe(a, key), 200); return; }
+    if (open && e.target.closest('.it') === open.it){ e.stopPropagation(); e.preventDefault(); close(); }
+  }, true);
+  addEventListener('hamama-close-swipe', () => close(open, true));
   L.addEventListener('click', e => { if (st && st.cancel) { e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 $('#list').addEventListener('contextmenu', e => {
@@ -1387,20 +1440,19 @@ function renderView(m){
   const atts = (m.attachments || []);
   const SMALL = isSmall();
   // Téléphone (comme Mail d'Apple / Gmail) : en haut Retour + suivi + plus ; actions principales en grosse barre en bas
-  const vbot = SMALL ? `<div class="vbot">
-    <button data-v="archive" title="Archiver">${ic('archive')}</button>
+  // Téléphone (01/12, comme Mail d'Apple) : en haut Retour + précédent / suivant ; en bas Supprimer, Déplacer, Répondre (feuille d'actions), Écrire
+  const nUnread = (ST.items || []).filter(x => !x.seen).length;
+  const vbot = SMALL ? `<div class="vbot"><div class="vcap">
     <button data-v="trash" title="Supprimer">${ic('trash')}</button>
     <button data-v="move" title="Déplacer vers…">${ic('folder-in')}</button>
-    <button data-v="reply" title="Répondre">${ic('reply')}</button>
-    <button data-v="all" title="Répondre à tous">${ic('reply-all')}</button>
-    <button data-v="fwd" title="Transférer">${ic('forward')}</button>
+    <button data-v="sheet" title="Répondre, transférer…">${ic('reply')}</button></div>
+    <div class="spacer"></div>
+    <button class="vround" data-v="new" title="Nouveau message">${ic('compose')}</button>
   </div>` : '';
   const vtop = SMALL ? `<div class="vbar vtop">
-    <button class="ibtn backBtn" data-v="back" title="Retour à la liste">${ic('left')}</button>
+    <button class="ibtn backBtn" data-v="back" title="Retour à la liste">${ic('left')}${nUnread ? `<span class="bc">${nUnread}</span>` : ''}</button>
     <div class="spacer"></div>
-    <button class="ibtn${m.flagged ? ' starred' : ''}" data-v="star" title="${m.flagged ? 'Ne plus suivre' : 'Suivre'}">${ic('star')}</button>
-    <button class="ibtn" data-v="unread" title="Marquer comme non lu">${ic('mail')}</button>
-    <button class="ibtn" data-v="more" title="Plus d’actions">${ic('dots')}</button>
+    <div class="updn"><button class="ibtn" data-v="prev" title="Message précédent">${ic('up')}</button><button class="ibtn" data-v="next" title="Message suivant">${ic('down')}</button></div>
   </div>` : '';
   $('#view').innerHTML = SMALL ? vtop + VIEWBODY() + vbot : `
   <div class="vbar">
@@ -1485,10 +1537,14 @@ function showLink(url){
   if (!linkEl){ linkEl = document.createElement('div'); linkEl.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:70;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--panel);border:1px solid var(--line2);color:var(--muted);font-size:12px;padding:4px 9px;border-radius:7px;pointer-events:none;box-shadow:0 4px 14px var(--shade)'; document.body.appendChild(linkEl); }
   linkEl.textContent = url; linkEl.style.display = url && /^https?:/i.test(url) ? 'block' : 'none';
 }
+let actionSheet = () => {};   // remplacée sur téléphone (feuille d'actions façon Mail)
 async function viewAction(v, btn, ev){
   const m = ST.msg; const key = ST.open;
   if (v === 'back'){ document.documentElement.classList.remove('reading'); ST.open = null; showEmptyView(); renderList(); return; }
+  if (v === 'new') return openComposer();
   if (!key) return;
+  if (v === 'prev' || v === 'next') return moveSel(v === 'next' ? 1 : -1);
+  if (v === 'sheet') return actionSheet(key);
   if (v === 'reply' || v === 'all' || v === 'fwd') return replyTo(key, v === 'all' ? 'all' : v);
   if (v === 'archive' || v === 'trash') return act(v, [key]);
   if (v === 'move') return pickFolder([key], btn);
@@ -2398,6 +2454,100 @@ if (MOBILE){
     });
   };
   ptr($('#list')); ptr($('#folders'));
+}
+
+/* ============ Téléphone (01/12) : disposition de Mail d'Apple avec le style Hamama ============
+   barre du haut (Retour · Sélectionner · …), grand titre qui se replie au défilement, barre flottante du bas
+   (Filtrer · Recherche · Écrire), feuille d'actions de la lecture, transitions glissées douces + retour par le bord gauche */
+if (MOBILE && !TABLET){
+  const R = document.documentElement;
+  const top = document.createElement('div'); top.id = 'pTop';
+  top.innerHTML = `<button class="pb round" data-p="back" title="Boîtes">${ic('left')}</button><div class="ptl"><b></b><small></small></div><div class="sp"></div><button class="pb pill" data-p="select">Sélectionner</button><button class="pb round" data-p="more" title="Plus d’actions">${ic('dots')}</button>`;
+  const bot = document.createElement('div'); bot.id = 'pBot';
+  bot.innerHTML = `<button class="pb round" data-p="filter" title="Filtrer">${ic('filter')}</button><label class="psr">${ic('search')}<input id="pq" placeholder="Recherche" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="pclr hidden" data-p="clear">${ic('x')}</button></label><button class="pb round" data-p="compose" title="Nouveau message">${ic('compose')}</button>`;
+  $('#app').append(top, bot);
+  const syncTop = () => { top.querySelector('.ptl b').textContent = $('#ltitle').textContent; top.querySelector('.ptl small').innerHTML = $('#lsub').innerHTML;
+    top.querySelector('[data-p=select]').textContent = T(ST.selMode ? 'OK' : 'Sélectionner'); top.querySelector('[data-p=select]').classList.toggle('on', ST.selMode);
+    bot.querySelector('[data-p=filter]').classList.toggle('on', ST.filter !== 'all'); };
+  new MutationObserver(syncTop).observe($('#listCol'), { subtree: true, childList: true, characterData: true }); syncTop();
+  top.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = b.dataset.p;
+    if (p === 'back') setBoxes(true);
+    if (p === 'select'){ $('#selModeBtn').click(); syncTop(); }
+    if (p === 'more') menuBelow(b, [
+      ST.view ? { ic:'checks', label:'Tout marquer comme lu', fn: () => $('#allReadBtn').click() } : null,
+      { ic:'refresh', label:'Actualiser', fn: () => refreshAll() },
+      { ic:'settings', label:'Personnaliser Hamama', fn: () => $('#setBtn').click() },
+    ]); });
+  const pq = bot.querySelector('#pq');
+  pq.addEventListener('input', () => { $('#q').value = pq.value; $('#q').dispatchEvent(new Event('input', { bubbles: true })); bot.querySelector('.pclr').classList.toggle('hidden', !pq.value); if (R.classList.contains('boxes') && pq.value) setBoxes(false); });
+  pq.addEventListener('keydown', e => { if (e.key === 'Enter'){ $('#q').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); pq.blur(); } });
+  bot.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = b.dataset.p;
+    if (p === 'compose') openComposer();
+    if (p === 'clear'){ pq.value = ''; pq.dispatchEvent(new Event('input')); pq.blur(); }
+    if (p === 'filter'){ const F = [['all', 'Tous'], ['unread', 'Non lus'], ['flagged', 'Suivis'], ['att', 'Pièces jointes']];
+      menuBelow(b, F.map(([f, l]) => ({ ic: ST.filter === f ? 'check' : (f === 'unread' ? 'mail' : f === 'flagged' ? 'star' : f === 'att' ? 'clip' : 'inbox'), label: l, fn: () => { if (R.classList.contains('boxes')) setBoxes(false); ST.filter = f; renderList(); syncTop(); } }))); } });
+  // grand titre qui se replie dans la barre du haut au défilement
+  $('#list').addEventListener('scroll', () => R.classList.toggle('pscrolled', $('#list').scrollTop > 46), { passive: true });
+
+  // feuille d'actions de la lecture (comme Mail : 4 grandes tuiles + liste)
+  actionSheet = key => {
+    const m = ST.msg, i = itemOf(key) || {}, from = ((m && m.from) || [])[0] || {};
+    const ov = document.createElement('div'); ov.className = 'asheet';
+    const row = (k, icn, l, red) => `<button data-s="${k}"${red ? ' class="red"' : ''}><span>${T(l)}</span>${ic(icn)}</button>`;
+    ov.innerHTML = `<div class="asb"></div><div class="asp"><div class="ash">${avatar({ name: nameOf(from), address: from.address }).replace('class="av ', `style="--avc:${avColor(from.address || '')}" class="av `)}<div><b data-notr>${esc(nameOf(from) || from.address || '')}</b><small data-notr>${esc((m && m.subject) || '')}</small></div><button class="ibtn" data-s="x">${ic('x')}</button></div>
+      <div class="asg"><button data-s="reply">${ic('reply')}<span>${T('Répondre')}</span></button><button data-s="all">${ic('reply-all')}<span>${T('Répondre à tous')}</span></button><button data-s="fwd">${ic('forward')}<span>${T('Transférer')}</span></button><button data-s="trash" class="red">${ic('trash')}<span>${T('Corbeille')}</span></button></div>
+      <div class="asl">${row('archive', 'archive', 'Archiver')}${row('star', 'star', i.flagged ? 'Ne plus suivre' : 'Suivre')}${row('unread', 'mail', 'Marquer comme non lu')}${row('move', 'folder-in', 'Déplacer vers…')}</div>
+      <div class="asl">${row('junk', 'junk', 'Signaler comme indésirable')}${row('block', 'ban', 'Bloquer l’expéditeur', 1)}</div>
+      <div class="asl">${row('imgs', 'image', 'Afficher les images')}${row('copy', 'copy', 'Copier l’adresse de l’expéditeur')}${row('src', 'code', 'Afficher la source')}</div></div>`;
+    document.body.append(ov); requestAnimationFrame(() => ov.classList.add('in'));
+    const shut = () => { ov.classList.remove('in'); setTimeout(() => ov.remove(), 380); };
+    ov.addEventListener('click', e => { if (e.target.classList.contains('asb')) return shut(); const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; shut();
+      setTimeout(() => {
+        if (k === 'reply' || k === 'all' || k === 'fwd') return replyTo(key, k);
+        if (k === 'trash' || k === 'archive' || k === 'junk') return act(k, [key]);
+        if (k === 'star') return act(i.flagged ? 'unstar' : 'star', [key]);
+        if (k === 'unread') return viewAction('unread');
+        if (k === 'move') return pickFolder([key]);
+        if (k === 'block') return blockItems(from.address)[0] && blockItems(from.address)[0].fn();
+        if (k === 'imgs' && m){ m._imgs = true; return renderView(m); }
+        if (k === 'copy') return navigator.clipboard.writeText(from.address || '').then(() => toast('Adresse copiée'));
+        if (k === 'src') return showSource();
+      }, 200); });
+    let y0 = null; const pnl = ov.querySelector('.asp');
+    pnl.addEventListener('touchstart', e => { y0 = pnl.scrollTop > 0 ? null : e.touches[0].clientY; }, { passive: true });
+    pnl.addEventListener('touchmove', e => { if (y0 == null) return; const d = Math.max(0, e.touches[0].clientY - y0); pnl.style.transition = 'none'; pnl.style.transform = `translateY(${d}px)`; }, { passive: true });
+    pnl.addEventListener('touchend', e => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; pnl.style.transition = ''; pnl.style.transform = ''; y0 = null; if (d > 90) shut(); });
+  };
+
+  // transitions glissées (empilement à l'iPhone) : l'écran qui arrive glisse depuis la droite, celui d'avant revient depuis la gauche
+  const EASE = 'cubic-bezier(.22,.9,.28,1)', DUR = 420;
+  const slide = (el, from, back) => el && el.animate(back ? [{ transform: 'translate3d(-28%,0,0)', opacity: .7 }, { transform: 'none', opacity: 1 }] : [{ transform: `translate3d(${from},0,0)`, boxShadow: '-12px 0 30px rgba(0,0,0,.35)' }, { transform: 'none', boxShadow: '0 0 0 rgba(0,0,0,0)' }], { duration: DUR, easing: EASE });
+  let prev = { r: R.classList.contains('reading'), b: R.classList.contains('boxes') }, dragging = false;
+  new MutationObserver(() => { const r = R.classList.contains('reading'), b = R.classList.contains('boxes');
+    if (!dragging){
+      if (r && !prev.r) slide($('#viewCol'), '100%');
+      else if (!r && prev.r && !b) slide($('#listCol'), 0, true);
+      else if (!b && prev.b && !r) slide($('#listCol'), '100%');
+      else if (b && !prev.b) slide($('#side'), 0, true);
+    }
+    if (b !== prev.b || r !== prev.r) dispatchEvent(new Event('hamama-close-swipe'));
+    prev = { r, b }; }).observe(R, { attributes: true, attributeFilter: ['class'] });
+
+  // retour en glissant depuis le bord gauche (lecture → liste, liste → boîtes)
+  let g = null;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX > 24 || $('.asheet') || $('#composer:not(.hidden)')) return;
+    const r = R.classList.contains('reading'), b = R.classList.contains('boxes'); if (b) return;
+    g = { x: t.clientX, y: t.clientY, el: r ? $('#viewCol') : $('#listCol'), under: r ? $('#listCol') : $('#side'), on: false, r }; }, { passive: true });
+  document.addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (!g.on){ if (Math.abs(dy) > 12 && Math.abs(dy) > dx){ g = null; return; } if (dx < 12) return; g.on = true; dragging = true; R.classList.add('edgedrag'); g.under.classList.add('under'); }
+    e.preventDefault(); const p = Math.max(0, dx), W = innerWidth;
+    g.el.style.transition = 'none'; g.el.style.transform = `translate3d(${p}px,0,0)`;
+    g.under.style.transition = 'none'; g.under.style.transform = `translate3d(${-W * .28 * (1 - p / W)}px,0,0)`; g.p = p; }, { passive: false });
+  document.addEventListener('touchend', e => { if (!g) return; const s0 = g; g = null; if (!s0.on) return; const W = innerWidth, go = s0.p > W * .33;
+    s0.el.style.transition = `transform .36s ${EASE}`; s0.under.style.transition = `transform .36s ${EASE}`;
+    s0.el.style.transform = go ? `translate3d(${W}px,0,0)` : 'translate3d(0,0,0)'; s0.under.style.transform = go ? 'translate3d(0,0,0)' : `translate3d(${-W * .28}px,0,0)`;
+    setTimeout(() => { s0.el.style.cssText = ''; s0.under.style.transition = ''; s0.under.style.transform = ''; s0.under.classList.remove('under'); R.classList.remove('edgedrag');
+      if (go){ if (s0.r) viewAction('back'); else setBoxes(true); } requestAnimationFrame(() => { dragging = false; }); }, 370); });
 }
 
 /* ================= Événements de l’application ================= */
