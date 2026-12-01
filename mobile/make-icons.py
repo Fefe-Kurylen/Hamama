@@ -4,6 +4,18 @@ import os, re, glob, subprocess, io
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__))
 SVG = open(os.path.join(H, '..', 'windows', 'build', 'icon.svg'), encoding='utf-8').read()
+# Téléphone (01/12) : plus visible et plus contrastée SANS être plus lumineuse —
+# fond orange plus profond, reflet clair atténué, facettes ombrées de la colombe plus marquées, colombe un peu plus grande
+for a, b in [('#e86a26"/><stop offset=".55" stop-color="#c94a12"/><stop offset="1" stop-color="#a1320a"',
+              '#cf5418"/><stop offset=".55" stop-color="#a5370b"/><stop offset="1" stop-color="#762006"'),
+             ('stop-color="#f08a4a" stop-opacity=".55"', 'stop-color="#f08a4a" stop-opacity=".16"'),
+             ('scale(1.24)', 'scale(1.32)'),
+             ('fill="#f0c9ad"', 'fill="#dc9a70"'), ('fill="#fbe7d9"', 'fill="#f5d9c5"'),
+             ('fill="#f3d3bd"', 'fill="#e0a882"'), ('fill="#eba57a"', 'fill="#d27843"'),
+             ('fill="#f6dccb"', 'fill="#e8b996"'), ('fill="#e5844a"/>\n  <!-- aile', 'fill="#e5844a"/>\n  <!-- aile'),
+             ('<stop offset="0" stop-color="#f2a56d"/><stop offset="1" stop-color="#e5844a"/>', '<stop offset="0" stop-color="#ec9152"/><stop offset="1" stop-color="#cf6428"/>')]:
+    assert a in SVG, a
+    SVG = SVG.replace(a, b)
 BG = '#262624'  # fond Graphite de l'appli
 
 def render(svg, size):
@@ -49,7 +61,7 @@ XC = os.path.join(H, 'ios', 'App', 'App', 'Assets.xcassets')
 render(full, 1024).convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'AppIcon-512@2x.png'))
 # Icône pour le mode sombre de l'iPhone (iOS 18+) : colombe sur fond graphite avec une lueur orange
 DARKBG = ('<defs><linearGradient id="dk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34332f"/><stop offset="1" stop-color="#161615"/></linearGradient>'
-          '<radialGradient id="gl" cx=".55" cy=".52" r=".55"><stop offset="0" stop-color="#e86a26" stop-opacity=".42"/><stop offset="1" stop-color="#e86a26" stop-opacity="0"/></radialGradient>')
+          '<radialGradient id="gl" cx=".55" cy=".52" r=".55"><stop offset="0" stop-color="#e86a26" stop-opacity=".3"/><stop offset="1" stop-color="#e86a26" stop-opacity="0"/></radialGradient>')
 dark = RECT.sub('', SVG).replace('<defs>', DARKBG, 1).replace('</defs>', '</defs><rect width="1024" height="1024" fill="url(#dk)"/><rect width="1024" height="1024" fill="url(#gl)"/>', 1)
 dark = dark.replace('fill="#5a1a02" opacity=".5"', 'fill="#000" opacity=".55"')
 render(dark, 1024).convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'AppIcon-dark.png'))
