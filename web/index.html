@@ -1059,6 +1059,15 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .ptr.spin i{animation:ptrspin .8s linear infinite;opacity:1}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 
+/* Repères de couleur (01/12, comme Proton Mail / Airmail) : avatars colorés par expéditeur, étiquettes de couleur, pastille « X non lus » */
+[data-marks=on] .it .av{background:color-mix(in srgb,var(--avc) 24%,var(--bg))!important;color:color-mix(in srgb,var(--avc) 82%,var(--text))!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--avc) 45%,transparent)}
+[data-tone=light][data-marks=on] .it .av{background:color-mix(in srgb,var(--avc) 18%,#fff)!important;color:color-mix(in srgb,var(--avc) 80%,#000)!important}
+.tags{display:none;gap:6px;flex-wrap:wrap;margin-top:6px}
+[data-marks=on] .tags{display:flex}
+.tg{font-size:11.5px;font-weight:650;line-height:1;padding:4px 9px;border-radius:99px;color:color-mix(in srgb,var(--tc) 85%,var(--text));background:color-mix(in srgb,var(--tc) 20%,transparent);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.mobile .tg{font-size:12.5px;padding:5px 10px}
+[data-marks=on] .it .sb > svg,[data-marks=on] .it .sb > span:not(.s){display:none!important}
+.unp{display:inline-block;font-size:.88em;font-weight:700;color:#fff;background:var(--accent);padding:2px 9px;border-radius:99px;margin-right:8px;vertical-align:1px}
 /* Visibilité (30/11) : traits et bords plus marqués, textes secondaires plus lisibles, sur tous les thèmes */
 body{--line:color-mix(in srgb,var(--text) 15%,var(--bg));--line2:color-mix(in srgb,var(--text) 24%,var(--bg));--muted:color-mix(in srgb,var(--text) 76%,var(--bg))}
 html:not(.mobile) body::after{content:"";position:fixed;inset:0;border:1px solid color-mix(in srgb,var(--text) 30%,var(--bg));pointer-events:none;z-index:2147483000}
@@ -1204,6 +1213,10 @@ const I18N = {
 "Rép. à tous":["Reply all","Resp. a todos","Allen antw.","Risp. a tutti","Resp. a todos","الرد على الكل"],
 "Transférer":["Forward","Reenviar","Weiterleiten","Inoltra","Reencaminhar","إعادة توجيه"],
 "Transférer (F)":["Forward (F)","Reenviar (F)","Weiterleiten (F)","Inoltra (F)","Reencaminhar (F)","إعادة توجيه (F)"],
+"Repères de couleur":["Color markers","Marcas de color","Farbmarkierungen","Indicatori colorati","Marcadores de cor","علامات ملوّنة"],
+"Suivi":["Starred","Destacado","Markiert","Speciale","Com estrela","مميّز"],
+"Pièce jointe":["Attachment","Adjunto","Anhang","Allegato","Anexo","مرفق"],
+"{0} non lus":["{0} unread","{0} sin leer","{0} ungelesen","{0} non letti","{0} não lidos","{0} غير مقروءة"],
 "Répondu":["Replied","Respondido","Beantwortet","Risposto","Respondida","تم الرد"],
 "Retour à la liste (Échap)":["Back to list (Esc)","Volver a la lista (Esc)","Zurück zur Liste (Esc)","Torna all’elenco (Esc)","Voltar à lista (Esc)","العودة إلى القائمة (Esc)"],
 "Plus d’actions":["More actions","Más acciones","Weitere Aktionen","Altre azioni","Mais ações","إجراءات أخرى"],
@@ -1807,6 +1820,9 @@ const AVC = ['#c8703f','#c2524a','#bf5a82','#8a6cc4','#5d6bc9','#4a84c4','#3a98a
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 const nameOf = a => a ? (a.name || a.address || '').replace(/^"|"$/g, '') : '';
 const initials = a => { const n = nameOf(a).replace(/[^\p{L}\p{N} ]/gu, ' ').trim(); if (!n) return '?'; const p = n.split(/\s+/); return (p[0][0] + (p.length > 1 ? p[p.length-1][0] : (p[0][1] || ''))).toUpperCase(); };
+/* 01/12 : repères de couleur — une couleur stable par expéditeur (comme Airmail / Proton) */
+const AV_COLORS = ['#e8742e','#4a8fe0','#3d9579','#b56be0','#e5484d','#d4a017','#2fa7b8','#e86a9a','#6f7de0','#5c9a4b'];
+const avColor = s => { let h = 0; for (const c of String(s || '').toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV_COLORS[h % AV_COLORS.length]; };
 const avatar = (a, cls = '') => `<div class="av ${cls}">${esc(initials(a))}</div>`;
 const fmtAddr = a => a.name ? `${a.name} <${a.address}>` : a.address;
 
@@ -1902,7 +1918,7 @@ const DEF_SET = {
   theme:'graphite', accent:'#c8703f', layout:'trois', density:'confort', zoom:'m', radius:'doux', side:'shown',
   preview:'1', avatars:'on', groups:'on', unified:'on', qa:['star','archive','reply','trash'], after:'next',
   uifont:'Inter', weight:'normal', unreadBold:'on', markRead:'delay', images:'ask', mailbg:'theme', spell:'auto', mailZoom:'100', labels:'off', readw:'normal',
-  font:'Inter', fsize:'14', undoSend:'10', swipeL:'trash', swipeR:'move', lang:'auto', compWin:'window', noSubjWarn:'on', keys:'on', counts:'unread'
+  font:'Inter', fsize:'14', undoSend:'10', swipeL:'trash', swipeR:'move', lang:'auto', compWin:'window', noSubjWarn:'on', keys:'on', counts:'unread', marks:'on'
 };
 let SET = { ...DEF_SET, ...J('hamama-settings', {}) };
 if (!SET.qa2){ SET.qa = ['star','archive','reply','trash']; SET.qa2 = 1; }   // 18/11 : favoris, archiver, répondre, poubelle
@@ -1921,7 +1937,7 @@ const spellLang = () => SET.spell && !['auto','off'].includes(SET.spell) ? SET.s
 function applySettings(save = true){
   const r = document.documentElement, d = r.dataset;
   d.theme = SET.theme; d.tone = LIGHT_THEMES.includes(SET.theme) ? 'light' : 'dark'; d.layout = SET.layout; d.density = SET.density; d.radius = SET.radius; d.side = SET.side;
-  d.preview = SET.preview; d.avatars = SET.avatars; d.labels = SET.labels; d.mailbg = SET.mailbg; d.weight = SET.weight; d.unreadb = SET.unreadBold;
+  d.preview = SET.preview; d.avatars = SET.avatars; d.marks = SET.marks; d.labels = SET.labels; d.mailbg = SET.mailbg; d.weight = SET.weight; d.unreadb = SET.unreadBold;
   r.style.setProperty('--uif', uiFont());
   if (MOBILE && SET.labels === 'on') d.labels = 'off';
   r.style.setProperty('--readw', { normal:'980px', large:'1240px', plein:'100%' }[SET.readw] || '980px');
@@ -2174,18 +2190,21 @@ function itemHTML(i){
     read: `<button class="ibtn" data-q="${i.seen ? 'unread' : 'read'}" title="${i.seen ? 'Marquer comme non lu (U)' : 'Marquer comme lu (U)'}">${ic(i.seen ? 'mail' : 'mail-open')}</button>`,
     trash: `<button class="ibtn del qdel" data-q="trash" title="Supprimer (Suppr)">${ic('qtrash')}</button>`
   }[q] || '').replace('<button ', `<button style="--n:${n}" `)).join('');
+  const chips = [i.flagged && ['#d4a017', 'Suivi'], i.att && ['#3d9579', 'Pièce jointe'], i.answered && ['#4a8fe0', 'Répondu'],
+    (ST.view && ST.view.uni || ST.search) && ST.accounts.length > 1 && a && [accColor(a), accLabel(a), 1]].filter(Boolean);
+  const tags = chips.length ? `<div class="tags">${chips.map(([c, l, raw]) => `<span class="tg" style="--tc:${c}"${raw ? ' data-notr' : ''}>${esc(raw ? l : T(l))}</span>`).join('')}</div>` : '';
   return `<div class="${cls}" data-k="${esc(i.key)}" draggable="true">
-    ${avatar(whoA || { name: who }).replace('</div>', `<span class="ck">${ic('check')}</span></div>`)}
+    ${avatar(whoA || { name: who }).replace('class="av ', `style="--avc:${avColor((whoA && whoA.address) || who)}" class="av `).replace('</div>', `<span class="ck">${ic('check')}</span></div>`)}
     <div class="bd"><div class="r1"><span class="fr">${i.draft || role === 'drafts' ? '<span style="color:#f87171">Brouillon</span> · ' : ''}<span data-notr>${esc(who)}</span></span><span class="dt">${ST.view && ST.view.uni || ST.search ? `<span class="adot" style="background:${accColor(a)}" title="${esc(accLabel(a))}"></span>` : ''}${fmtDate(i.date)}</span></div>
     <div class="sb"><span class="s"${i.subject ? ' data-notr' : ''}>${esc(i.subject || '(sans objet)')}</span>${i.att ? ic('clip') : ''}${i.answered ? `<span title="Répondu" style="display:flex">${ic('reply')}</span>` : ''}${i.flagged ? `<span class="star" style="display:flex">${ic('star')}</span>` : ''}</div>
-    <div class="pv" data-notr>${esc(i.preview || '')}</div></div>
+    <div class="pv" data-notr>${esc(i.preview || '')}</div>${tags}</div>
     ${qa ? `<div class="qa">${qa}</div>` : ''}</div>`;
 }
 function renderList(skeleton){
   const el = $('#list'), items = visible();
   $('#ltitle').innerHTML = esc(viewTitle()) + (ST.search ? ` <small>${items.length}</small>` : '');
   fitTitle();
-  { const ls = $('#lsub'); if (ls){ const v = ST.view || {}; const acc = v.uni ? T('Tous les comptes') : accLabel(ST.accounts.find(a => a.id === v.acc) || ST.accounts[0] || {}); ls.textContent = (acc ? acc + ' · ' : '') + syncText(); } }
+  { const ls = $('#lsub'); if (ls){ const v = ST.view || {}; const acc = v.uni ? T('Tous les comptes') : accLabel(ST.accounts.find(a => a.id === v.acc) || ST.accounts[0] || {}); const nu = (ST.items || []).filter(x => !x.seen).length; ls.innerHTML = (SET.marks !== 'off' && nu ? `<b class="unp">${nu} non lus</b>` : '') + `<span data-notr>${esc(acc ? acc + ' · ' : '')}</span>${esc(syncText())}`; } }
   document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', b.dataset.f === ST.filter));
   $('#allReadBtn').classList.toggle('hidden', !!ST.search);
   if (skeleton){ el.innerHTML = '<div class="skel"></div>'.repeat(8); return; }
@@ -3281,6 +3300,7 @@ async function openSettings(tab = 'look'){
       (MOBILE ? R('Glisser un message vers la gauche', seg('swipeL', SWIPES).replace('class="seg"', 'class="seg wrap"')) + R('Glisser un message vers la droite', seg('swipeR', SWIPES).replace('class="seg"', 'class="seg wrap"')) : '') +
       R('Aperçu du texte', seg('preview', [['0','Aucun'],['1','1 ligne'],['2','2 lignes']])) +
       R('Avatars', seg('avatars', yn)) +
+      R('Repères de couleur', seg('marks', yn)) +
       R('Grouper par date', seg('groups', yn)) +
       R('Boîte unifiée (tous les comptes)', seg('unified', yn)) +
       R('Compteurs des dossiers', seg('counts', [['unread','Non lus'],['total','Total'],['none','Aucun']])) +

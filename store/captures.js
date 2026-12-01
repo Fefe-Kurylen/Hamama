@@ -20,6 +20,8 @@ const OUT = path.join(__dirname, 'captures');
   await win.click('[data-ok]');
   await win.waitForSelector('#app:not(.hidden) #list .it', { timeout: 30000 });
   await win.waitForTimeout(3500);   // la notification « compte ajouté » disparaît
+  await win.evaluate(() => { const s = JSON.parse(localStorage.getItem('hamama-settings') || '{}'); s.compWin = 'float'; s.cw1 = 1; localStorage.setItem('hamama-settings', JSON.stringify(s)); });   // rédaction dans la fenêtre pour la capture
+  await win.reload(); await win.waitForSelector('#app:not(.hidden) #list .it', { timeout: 30000 }); await win.waitForTimeout(1500);
   await win.click('#list .it:has-text("Maquettes du nouveau site")'); await win.mouse.move(1500, 1000);
   await shot('1-lecture');
   await win.keyboard.press('r'); await win.waitForSelector('#composer');

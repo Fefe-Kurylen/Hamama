@@ -18,7 +18,7 @@ const I = {
 };
 const SLIDES = [
   { f: 'iphone-1-boite.png', tag: ['#e8742e', 'Boîte unifiée'], h: 'Tous vos mails,<br><em style="--c1:#f39a55;--c2:#e8642a">sans pistage</em>', logo: true,
-    extra: `<div class="chip" style="right:56px;top:1560px;--k:#e8742e"><b>2</b> non lus · Mis à jour à l’instant</div>` },
+    extra: '' },
   { f: 'iphone-1-boite.png', tag: ['#e5484d', 'Balayage'], h: 'Triez d’un<br><em style="--c1:#ff6b6b;--c2:#4a8fe0">simple geste</em>',
     extra: `<div class="row pop" style="top:1480px;left:-10px;transform:rotate(-2deg)"><div class="act" style="background:#4a8fe0">${I.move}<span>Déplacer</span></div><div class="rc"><div class="av">LM</div><div><b>Léa Moreau</b><i>Week-end à Lyon</i></div></div></div>
             <div class="row pop r" style="top:2000px;right:-10px;transform:rotate(2deg)"><div class="rc"><div class="av">BH</div><div><b>Banque Horizon</b><i>Votre relevé de novembre</i></div></div><div class="act" style="background:#e5484d">${I.trash}<span>Supprimer</span></div></div>` },
