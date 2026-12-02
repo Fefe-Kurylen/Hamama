@@ -183,8 +183,8 @@ main{position:absolute;top:calc(var(--hh) + var(--sat));left:0;right:0;bottom:0;
 .lempty .big{font-size:36px;margin-bottom:8px}
 .bar{position:absolute;top:0;left:0;right:0;height:2px;overflow:hidden;z-index:4;opacity:0;transition:opacity .34s}
 .bar.on{opacity:1}
-.bar::after{content:"";position:absolute;top:0;height:100%;width:35%;background:var(--accent);border-radius:2px;animation:bar 1.1s ease-in-out infinite}
-@keyframes bar{0%{left:-35%}100%{left:100%}}
+.bar::after{content:"";position:absolute;top:0;left:0;height:100%;width:35%;will-change:transform;background:var(--accent);border-radius:2px;animation:bar 1.1s ease-in-out infinite}
+@keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(286%)}}
 .skel{height:64px;border-radius:var(--rc);margin:0 0 6px;background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
@@ -660,10 +660,10 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 .noacc .hmid #compose{display:none!important}
 
 /* ===== Téléphone : liste des boîtes en plein écran + barre du haut à la taille de la recherche (21/11) ===== */
-:is(.mobile,.narrow).boxes #side{transform:none!important;top:calc(var(--hh) + var(--sat));left:0;right:0;width:auto;box-shadow:none;border-right:0;padding-top:0;z-index:30;transition:none}
-:is(.mobile,.narrow).boxes #listCol,:is(.mobile,.narrow).boxes #viewCol{display:none!important}
-:is(.mobile,.narrow).boxes #sideBtn{display:none}
-:is(.mobile,.narrow).boxes #drawerBack{display:none!important}
+:is(.mobile,.narrow):is(.boxes,.bxkeep) #side{transform:none!important;top:calc(var(--hh) + var(--sat));left:0;right:0;width:auto;box-shadow:none;border-right:0;padding-top:0;z-index:30;transition:none}
+:is(.mobile,.narrow):is(.boxes,.bxkeep) #listCol,:is(.mobile,.narrow):is(.boxes,.bxkeep) #viewCol{display:none!important}
+:is(.mobile,.narrow):is(.boxes,.bxkeep) #sideBtn{display:none}
+:is(.mobile,.narrow):is(.boxes,.bxkeep) #drawerBack{display:none!important}
 :is(.mobile,.narrow) header{--ib:42px;--is:22px}
 :is(.mobile,.narrow){--hh:58px}
 :is(.mobile,.narrow) header .logo,:is(.mobile,.narrow) header .logo .mark,:is(.mobile,.narrow) header .ibtn,:is(.mobile,.narrow) #compose{flex:none}
@@ -678,7 +678,7 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 
 /* ===== Téléphone : style moderne, minimaliste et fluide (21/11) ===== */
 :is(.mobile,.narrow) header{border-bottom:0;--ib:44px;--is:22px;padding-left:10px;padding-right:10px;gap:6px}
-:is(.mobile,.narrow):not(.boxes) header .logo{display:none}
+:is(.mobile,.narrow):not(:is(.boxes,.bxkeep)) header .logo{display:none}
 /* icônes aux bords fondus : fond teinté doux, sans arête nette */
 :is(.mobile,.narrow) header .logo .mark{border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(var(--accent-rgb),.30),rgba(var(--accent-rgb),.10) 70%,rgba(var(--accent-rgb),0));color:var(--accent);box-shadow:none}
 :is(.mobile,.narrow) header .ibtn{border-radius:50%;color:var(--text)}
@@ -752,36 +752,36 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 .mobile.reading #toasts{bottom:calc(80px + var(--sab))}
 
 /* ===== Téléphone : boîtes en cartes, façon Mail d'Apple, couleurs Hamama (23/11) ===== */
-.mobile.boxes header{height:0;min-height:0;padding:0;border:0;overflow:visible;background:none;z-index:41}
-.mobile.boxes header > :not(.hmid),.mobile.boxes header .srch{display:none!important}
-.mobile.boxes #side{top:0!important;padding:var(--sat) 0 0}
-.mobile.boxes #side .fl{padding:0 16px 12px}
+.mobile:is(.boxes,.bxkeep) header{height:0;min-height:0;padding:0;border:0;overflow:visible;background:none;z-index:41}
+.mobile:is(.boxes,.bxkeep) header > :not(.hmid),.mobile:is(.boxes,.bxkeep) header .srch{display:none!important}
+.mobile:is(.boxes,.bxkeep) #side{top:0!important;padding:var(--sat) 0 0}
+.mobile:is(.boxes,.bxkeep) #side .fl{padding:0 16px 12px}
 .mobile .bxhead{display:none}
-.mobile.boxes .bxhead{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 10px;padding:10px 16px 8px;min-height:62px}
+.mobile:is(.boxes,.bxkeep) .bxhead{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 10px;padding:10px 16px 8px;min-height:62px}
 .mobile .bxt{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.2;padding-left:48px}
 .mobile .bxt b{font-size:18px;font-weight:700;letter-spacing:-.01em}
 .mobile .bxt small{font-size:12.5px;color:var(--muted);margin-top:2px}
 .mobile .bxbtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(128,128,128,.16);color:var(--text);--is:23px}
 .mobile .bxbtn:active{background:rgba(128,128,128,.26)}
-.mobile.boxes .bxcard{background:rgba(128,128,128,.11);border-radius:26px;padding:4px 0;margin-bottom:22px;overflow:hidden}
-[data-tone=light].mobile.boxes .bxcard,[data-tone=light] .mobile.boxes .bxcard{background:rgba(255,255,255,.75)}
-.mobile.boxes .bxcard .fold{position:relative;height:58px;border-radius:0;padding:0 16px 0 calc(18px + var(--dp,0) * 22px);gap:16px;font-size:17.5px;--is:25px;background:none}
-.mobile.boxes .bxcard .fold svg{color:var(--accent);stroke-width:1.8}
-.mobile.boxes .bxcard .fold + .fold::before{content:"";position:absolute;top:0;right:16px;left:calc(59px + var(--dp,0) * 22px);height:1px;background:var(--line2)}
-.mobile.boxes .bxcard .fold:active{background:rgba(128,128,128,.12)}
-.mobile.boxes .bxcard .fold.on{background:rgba(var(--accent-rgb),.10)}
-.mobile.boxes .bxcard .fold .n{font-size:16px;font-weight:500;color:var(--muted);background:none;padding:0}
-.mobile.boxes .bxcard .fold.unread .n{color:var(--text);font-weight:700}
-.mobile.boxes .bxcard .chv{display:grid;place-items:center;margin-right:-4px;--is:19px}
-.mobile.boxes .bxcard .chv svg{color:var(--muted)!important;opacity:.7}
+.mobile:is(.boxes,.bxkeep) .bxcard{background:rgba(128,128,128,.11);border-radius:26px;padding:4px 0;margin-bottom:22px;overflow:hidden}
+[data-tone=light].mobile:is(.boxes,.bxkeep) .bxcard,[data-tone=light] .mobile:is(.boxes,.bxkeep) .bxcard{background:rgba(255,255,255,.75)}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold{position:relative;height:58px;border-radius:0;padding:0 16px 0 calc(18px + var(--dp,0) * 22px);gap:16px;font-size:17.5px;--is:25px;background:none}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold svg{color:var(--accent);stroke-width:1.8}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold + .fold::before{content:"";position:absolute;top:0;right:16px;left:calc(59px + var(--dp,0) * 22px);height:1px;background:var(--line2)}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold:active{background:rgba(128,128,128,.12)}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold.on{background:rgba(var(--accent-rgb),.10)}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold .n{font-size:16px;font-weight:500;color:var(--muted);background:none;padding:0}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold.unread .n{color:var(--text);font-weight:700}
+.mobile:is(.boxes,.bxkeep) .bxcard .chv{display:grid;place-items:center;margin-right:-4px;--is:19px}
+.mobile:is(.boxes,.bxkeep) .bxcard .chv svg{color:var(--muted)!important;opacity:.7}
 .chv{display:none}
-.mobile.boxes #side .acct{margin:0}
-.mobile.boxes #side .acct > .ah{font-size:24px;font-weight:800;letter-spacing:-.01em;padding:4px 8px 12px;color:var(--text);text-transform:none;gap:10px}
-.mobile.boxes #side .acct > .ah .dot{display:none}
-.mobile.boxes #side .acct > .ah svg{width:22px;height:22px;margin-left:auto;opacity:.85}
-.mobile.boxes #side .sfoot{padding:10px 16px calc(22px + var(--sab));background:none}
-.mobile.boxes #side .sfoot .btn{width:auto;flex:0 0 auto;padding:0 22px;margin-right:auto}
-.mobile.boxes #side .sfoot .btn{height:52px;border-radius:26px;background:rgba(128,128,128,.11);font-size:16px;color:var(--text);--is:20px}
+.mobile:is(.boxes,.bxkeep) #side .acct{margin:0}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah{font-size:24px;font-weight:800;letter-spacing:-.01em;padding:4px 8px 12px;color:var(--text);text-transform:none;gap:10px}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah .dot{display:none}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah svg{width:22px;height:22px;margin-left:auto;opacity:.85}
+.mobile:is(.boxes,.bxkeep) #side .sfoot{padding:10px 16px calc(22px + var(--sab));background:none}
+.mobile:is(.boxes,.bxkeep) #side .sfoot .btn{width:auto;flex:0 0 auto;padding:0 22px;margin-right:auto}
+.mobile:is(.boxes,.bxkeep) #side .sfoot .btn{height:52px;border-radius:26px;background:rgba(128,128,128,.11);font-size:16px;color:var(--text);--is:20px}
 
 /* ===== Téléphone : rédaction et lecture lisibles (23/11) ===== */
 html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
@@ -867,7 +867,7 @@ html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
 .mobile .bulk{--is:24px}
 .mobile .bxbtn{--is:25px}
 .mobile .menu button{--is:24px}
-.mobile.boxes .bxcard .fold{--is:27px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold{--is:27px}
 .mobile .chead{--is:26px}
 .mobile .swipebg{font-size:15px;--is:24px}
 .mobile .seg.wrap{flex-wrap:wrap;gap:6px;background:none;padding:0}
@@ -893,14 +893,14 @@ html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
 .mobile .it{padding-left:10px;gap:12px}
 .mobile .grp{padding-left:8px}
 .mobile :is(.mobile,.narrow) header,.mobile header{padding-left:4px}
-.mobile.boxes #side .fl{padding-left:8px;padding-right:10px}
-.mobile.boxes .bxcard .fold{padding-left:calc(12px + var(--dp,0) * 22px);gap:14px}
-.mobile.boxes .bxcard .fold + .fold::before{left:calc(53px + var(--dp,0) * 22px)}
-.mobile.boxes #side .acct > .ah{padding-left:4px}
-.mobile.boxes .bxt{align-items:flex-start;padding-left:4px}
-.mobile.boxes .bxt b{font-size:26px;font-weight:800}
-.mobile.boxes .bxhead{padding-left:12px;padding-right:12px}
-.mobile.boxes #side .sfoot{padding-left:8px}
+.mobile:is(.boxes,.bxkeep) #side .fl{padding-left:8px;padding-right:10px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold{padding-left:calc(12px + var(--dp,0) * 22px);gap:14px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold + .fold::before{left:calc(53px + var(--dp,0) * 22px)}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah{padding-left:4px}
+.mobile:is(.boxes,.bxkeep) .bxt{align-items:flex-start;padding-left:4px}
+.mobile:is(.boxes,.bxkeep) .bxt b{font-size:26px;font-weight:800}
+.mobile:is(.boxes,.bxkeep) .bxhead{padding-left:12px;padding-right:12px}
+.mobile:is(.boxes,.bxkeep) #side .sfoot{padding-left:8px}
 .mobile :is(.mobile,.narrow) .vin,.mobile .vin{padding-left:12px;padding-right:12px}
 .mobile .vtop{padding-left:4px}
 .mobile #composer.phone .cf{padding-left:12px}
@@ -918,12 +918,12 @@ html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
 .mobile .lhead{padding-top:4px;padding-bottom:2px}
 .mobile .lhead h2{font-size:25px}
 .mobile .chips{padding-bottom:4px}
-.mobile.boxes .bxcard .fold{height:48px;font-size:16.5px;--is:24px}
-.mobile.boxes .bxcard{margin-bottom:16px;border-radius:22px}
-.mobile.boxes .bxcard .fold + .fold::before{left:calc(50px + var(--dp,0) * 22px)}
-.mobile.boxes #side .acct > .ah{font-size:21px;padding-bottom:8px}
-.mobile.boxes .bxhead{min-height:52px;margin-bottom:4px;padding-top:6px;padding-bottom:4px}
-.mobile.boxes .bxt b{font-size:24px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold{height:48px;font-size:16.5px;--is:24px}
+.mobile:is(.boxes,.bxkeep) .bxcard{margin-bottom:16px;border-radius:22px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold + .fold::before{left:calc(50px + var(--dp,0) * 22px)}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah{font-size:21px;padding-bottom:8px}
+.mobile:is(.boxes,.bxkeep) .bxhead{min-height:52px;margin-bottom:4px;padding-top:6px;padding-bottom:4px}
+.mobile:is(.boxes,.bxkeep) .bxt b{font-size:24px}
 
 /* ===== Windows (23/11) : mêmes réglages que le téléphone — texte plus gras, icônes plus nettes, dossiers en carte, plus compact ===== */
 html:not(.mobile):not([data-weight=fin]) body{font-weight:500}
@@ -952,9 +952,9 @@ html:not(.mobile) .lhead{padding-left:14px}
 html:not(.mobile) .chips{padding-left:14px}
 
 /* iPhone : « Ajouter un compte » dans la liste (plus sous le bouton Écrire), rien ne flotte quand on fait défiler */
-.mobile.boxes #side .sfoot{display:none!important}
-.mobile.boxes #side .fl{padding-bottom:calc(96px + var(--sab))}
-.mobile.boxes .bxcard.bxadd .fold svg{color:var(--accent)}
+.mobile:is(.boxes,.bxkeep) #side .sfoot{display:none!important}
+.mobile:is(.boxes,.bxkeep) #side .fl{padding-bottom:calc(96px + var(--sab))}
+.mobile:is(.boxes,.bxkeep) .bxcard.bxadd .fold svg{color:var(--accent)}
 .mobile .fl,.mobile #list,.mobile #vscroll,.mobile .cbody,.mobile .card,.mobile .menu,.mobile .fpick{overscroll-behavior:contain}
 
 /* ===== Windows : fenêtre de rédaction séparée (23/11) ===== */
@@ -1007,7 +1007,7 @@ html:not(.mobile) .vbar{overflow:hidden}
 .mobile .vbot{gap:0}
 .mobile .vbot button + button{border-left:0}
 /* boîtes : titre de section un peu plus détaché */
-.mobile.boxes #side .acct{margin-top:6px}
+.mobile:is(.boxes,.bxkeep) #side .acct{margin-top:6px}
 
 /* ===== iPhone (26/11 soir) : style Mail d'Apple, commandes Hamama conservées ===== */
 #lsub{display:none}
@@ -1017,11 +1017,11 @@ html:not(.mobile) .vbar{overflow:hidden}
 .mobile .lhead #lsub{order:3;flex-basis:100%}
 .mobile .it .dt::after{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);margin:0 2px 1px 8px;opacity:.7}
 .mobile .it .pv{-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;white-space:normal;overflow:hidden}
-.mobile.boxes .bxhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.mobile.boxes .bxt{grid-column:2;align-items:center;padding-left:0}
-.mobile.boxes .bxt b{font-size:19px;font-weight:750}
-.mobile.boxes .bxhead .bxbtn{grid-column:3;justify-self:end}
-.mobile.boxes #side .acct > .ah{font-size:24px;font-weight:800;padding:10px 12px 10px}
+.mobile:is(.boxes,.bxkeep) .bxhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.mobile:is(.boxes,.bxkeep) .bxt{grid-column:2;align-items:center;padding-left:0}
+.mobile:is(.boxes,.bxkeep) .bxt b{font-size:19px;font-weight:750}
+.mobile:is(.boxes,.bxkeep) .bxhead .bxbtn{grid-column:3;justify-self:end}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah{font-size:24px;font-weight:800;padding:10px 12px 10px}
 .mobile .menu button.red span{color:#e5534b}
 
 /* ===== Windows (26/11) : même style que le téléphone ===== */
@@ -1072,7 +1072,7 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .mobile:not(.tablet) body{font-family:var(--uif),-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 /* barre du haut */
 .mobile:not(.tablet) #pTop{display:flex;position:fixed;left:0;right:0;top:0;z-index:40;padding:calc(var(--sat) + 6px) 14px 8px;align-items:center;gap:10px;background:linear-gradient(var(--bg) 72%,color-mix(in srgb,var(--bg) 0%,transparent))}
-.mobile.boxes #pTop,.mobile.reading #pTop{display:none}
+.mobile:is(.boxes,.bxkeep) #pTop,.mobile.reading #pTop{display:none}
 .pb{display:grid;place-items:center;color:var(--text);background:color-mix(in srgb,var(--text) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--text) 10%,transparent);box-shadow:0 4px 14px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent;transition:transform .31s,background .31s}
 .pb:active{transform:scale(.92)}
 .pb.round{width:44px;height:44px;border-radius:50%;flex:none}
@@ -1083,7 +1083,7 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 #pTop .ptl b{font-size:16px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #pTop .ptl small{font-size:12.5px;line-height:1.2;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #pTop .ptl small .unp{font-size:10.5px;padding:1px 6px}
-.mobile.pscrolled #pTop .ptl{opacity:1;transform:none}
+.mobile #pTop.pscrolled .ptl{opacity:1;transform:none}
 #pTop .sp{flex:1}
 /* liste : grand titre façon Mail, qui se replie au défilement */
 .mobile:not(.tablet){--hh:0px!important}
@@ -1124,7 +1124,7 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 #pBot .pclr{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--text) 22%,transparent);color:var(--bg)}
 #pBot .pclr svg{width:14px;height:14px;stroke-width:3}
 #pBot .pb.round{width:48px;height:48px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
-.mobile.boxes #side .fl{padding-bottom:calc(var(--sab) + 92px)!important}
+.mobile:is(.boxes,.bxkeep) #side .fl{padding-bottom:calc(var(--sab) + 92px)!important}
 /* lecture : barre du haut Retour + ▲▼, barre du bas en capsule + Écrire */
 .mobile:not(.tablet) .vtop .backBtn{width:auto!important;min-width:48px;padding:0 12px 0 8px!important;gap:4px;border-radius:24px;background:color-mix(in srgb,var(--text) 9%,var(--bg));display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;flex-wrap:nowrap}
 .mobile:not(.tablet) .vtop .backBtn svg{flex:none}
@@ -1165,9 +1165,6 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .asheet .asl button{width:100%;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:16.5px;color:var(--text)}
 .asheet .asl button + button{border-top:1px solid var(--line)}
 .asheet .asl button svg{width:22px;height:22px;color:var(--accent)}
-/* retour par le bord : l'écran d'avant reste visible dessous */
-.mobile.edgedrag .under{display:flex!important;position:fixed!important;inset:0!important;z-index:0!important}
-.mobile.edgedrag #viewCol,.mobile.edgedrag #listCol:not(.under){z-index:5;background:var(--bg)}
 /* Repères de couleur (01/12, comme Proton Mail / Airmail) : avatars colorés par expéditeur, étiquettes de couleur, pastille « X non lus » */
 [data-marks=on] .it .av{background:color-mix(in srgb,var(--avc) 24%,var(--bg))!important;color:color-mix(in srgb,var(--avc) 82%,var(--text))!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--avc) 45%,transparent)}
 [data-tone=light][data-marks=on] .it .av{background:color-mix(in srgb,var(--avc) 18%,#fff)!important;color:color-mix(in srgb,var(--avc) 80%,#000)!important}
@@ -1199,7 +1196,7 @@ html:not(.mobile):not(.narrow) .hmid #compose{margin-right:-1px}
 #ltitle{white-space:nowrap;overflow:hidden;min-width:0}
 .mobile #side .fl,.mobile #list,.mobile .menu,.mobile .fpick{overflow-x:hidden!important;touch-action:pan-y}
 .mobile #vscroll,.mobile .cbody,.mobile .card{overflow-x:hidden!important}
-.mobile.boxes .bxhead{margin-left:-8px!important;margin-right:-10px!important;padding-left:8px!important;padding-right:10px!important}
+.mobile:is(.boxes,.bxkeep) .bxhead{margin-left:-8px!important;margin-right:-10px!important;padding-left:8px!important;padding-right:10px!important}
 .mobile #side,.mobile #listCol,.mobile #viewCol,.mobile main{max-width:100vw;overflow-x:hidden}
 .mobile .ptr{max-width:100%;overflow:hidden}
 
@@ -1222,6 +1219,19 @@ html:not(.mobile) #list .it .pv{font-size:13px;margin-top:3px;line-height:1.4;--
 html:not(.mobile) #list .it .tags{margin-top:6px}
 html:not(.mobile) #list .it.on{background:rgba(var(--accent-rgb),.16)}
 html:not(.mobile) #ltitle{font-size:26px!important;font-weight:700!important;letter-spacing:-.015em}
+/* ===== Navigation façon iPhone (02/12) : pendant une transition, les deux écrans restent visibles
+   (écran du dessus qui glisse avec une ombre, écran du dessous décalé de 30 % et assombri), propriété `translate`
+   animée par la carte graphique, aucune mise en page pendant le mouvement ===== */
+.mobile #listCol.navshow,.mobile #viewCol.navshow{display:flex!important}
+.mobile #listCol.navout,.mobile #viewCol.navout{position:fixed!important;top:var(--navtop,0px)!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important}
+.mobile:not(.tablet) #pTop.navshow,.mobile:not(.tablet) #pBot.navshow{display:flex!important}
+.mobile .navdeep{box-shadow:-8px 0 30px rgba(0,0,0,.22)}
+.mobile .navout,.mobile .navout *{pointer-events:none!important}
+#navdim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:15;display:none}
+.mobile:not(.tablet) #listCol,.mobile:not(.tablet) #viewCol,.mobile:not(.tablet) #side{background:var(--bg)}
+/* squelettes : pulsation d'opacité (carte graphique) au lieu d'un dégradé qui se repeint à chaque image */
+.mobile .skel{background:var(--panel2);animation:skp 1.3s ease-in-out infinite}
+@keyframes skp{50%{opacity:.45}}
 </style>
 </head>
 <body>
@@ -2389,6 +2399,18 @@ function renderBulk(){
   $('#selModeBtn').classList.toggle('on', ST.selMode);
   if (show){ $('#bulkN').textContent = n + (n > 1 ? ' sélectionnés' : ' sélectionné'); if (n > 1) showMultiView(n); }
 }
+/* Téléphone : quand des mails quittent la liste (supprimer, archiver…), les lignes suivantes remontent en glissant
+   au lieu de sauter (technique FLIP : position avant → après, animée par transform sur la carte graphique) */
+function flipList(fn){
+  const L = $('#list'); if (!MOBILE || !L || !L.offsetHeight) return fn();
+  const box = L.getBoundingClientRect(), lo = box.top - 300, hi = box.bottom + 300, old = new Map(), id = el => el.dataset.k || ('g' + el.textContent);
+  for (const el of L.querySelectorAll('.it,.grp')){ const r = el.getBoundingClientRect(); if (r.bottom < lo) continue; if (r.top > hi) break; old.set(id(el), r.top); }
+  fn();
+  for (const el of L.querySelectorAll('.it,.grp')){ const r = el.getBoundingClientRect(); if (r.bottom < box.top) continue; if (r.top > box.bottom) break;
+    const o = old.get(id(el)), dy = o == null ? 0 : o - r.top;
+    if (o == null) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+    else if (Math.abs(dy) > 1) el.animate([{ transform: `translate3d(0,${dy}px,0)` }, { transform: 'translate3d(0,0,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }); }
+}
 function updateItemEl(i){ const el = $(`#list .it[data-k="${CSS.escape(i.key)}"]`); if (el) el.outerHTML = itemHTML(i); }
 
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ST.filter = b.dataset.f; renderList(); });
@@ -2458,7 +2480,7 @@ function doSwipe(a, key){
   const layer = it => { const i = itemOf(it.dataset.k), bg = document.createElement('div'); bg.className = 'swipelayer';
     bg.style.cssText = `top:${it.offsetTop}px;left:${it.offsetLeft}px;width:${it.offsetWidth}px;height:${it.offsetHeight}px`;
     bg.innerHTML = `<div class="sl l">${html(btnsL(i))}</div><div class="sl r">${html(btnsR(i))}</div>`; it.before(bg); it.classList.add('swiping'); return bg; };
-  const paint = () => { raf = 0; if (!st || !st.on) return; const W = st.it.offsetWidth, wr = st.nr * BW + 10, wl = st.nl * BW + 10;
+  const paint = () => { raf = 0; if (!st || !st.on) return; const W = st.W, wr = st.nr * BW + 10, wl = st.nl * BW + 10;
     let dx = st.dx; const lim = dx < 0 ? -W : W; if (Math.abs(dx) > W * .85) dx = lim * .85 + (dx - lim * .85) * .35;   // résistance au bout
     st.it.style.transform = `translate3d(${dx}px,0,0)`;
     const side = dx < 0 ? st.bg.querySelector('.sl.r') : st.bg.querySelector('.sl.l'), other = dx < 0 ? st.bg.querySelector('.sl.l') : st.bg.querySelector('.sl.r');
@@ -2468,7 +2490,8 @@ function doSwipe(a, key){
   L.addEventListener('touchstart', e => {
     const it = e.target.closest('.it'); if (!it || e.touches.length > 1) return;
     if (open && open.it !== it){ close(); st = { dead: true }; return; }
-    const t = e.touches[0]; st = { it, x: t.clientX, y: t.clientY, dx: 0, on: false, dead: false, base: open && open.it === it ? open.off : 0 };
+    const t = e.touches[0];
+    st = { edge: t.clientX <= 24 && !open, it, x: t.clientX, y: t.clientY, dx: 0, on: false, dead: false, base: open && open.it === it ? open.off : 0 };
     clearTimeout(lp); lp = setTimeout(() => { if (st && !st.on && !st.dead && Math.abs(st.dx) < 8 && !open){ const r = it.getBoundingClientRect(); st.cancel = true; navigator.vibrate && navigator.vibrate(12); it.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: Math.min(t.clientX, innerWidth - 250), clientY: r.bottom })); } }, 520);
   }, { passive: true });
   L.addEventListener('touchmove', e => {
@@ -2476,21 +2499,24 @@ function doSwipe(a, key){
     if (!st.on){
       if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)){ clearTimeout(lp); st.dead = true; if (open) close(); return; }
       if (Math.abs(dx) < 10) return;
+      if (st.edge){ clearTimeout(lp); st.dead = true; return; }   // bord gauche : geste « retour » (navigation), pas un balayage
       clearTimeout(lp); st.on = true; const it = st.it, i = itemOf(it.dataset.k);
       if (open && open.it === it){ st.bg = open.bg; open = null; } else st.bg = layer(it);
-      st.nr = btnsR(i).length; st.nl = btnsL(i).length; it.style.transition = 'none';
+      st.nr = btnsR(i).length; st.nl = btnsL(i).length; it.style.transition = 'none'; st.W = it.offsetWidth;
+      L.style.overflowY = 'hidden';   // la liste ne bouge plus verticalement pendant le balayage (écouteur passif : le défilement n'attend jamais le script)
       st.x = t.clientX - st.base - Math.sign(dx) * 10;
     }
-    e.preventDefault(); st.dx = t.clientX - st.x; if (!raf) raf = requestAnimationFrame(paint);
-  }, { passive: false });
+    st.dx = t.clientX - st.x; if (!raf) raf = requestAnimationFrame(paint);
+  }, { passive: true });
   const end = () => {
     clearTimeout(lp); if (!st) return; const s0 = st; st = null; if (raf){ cancelAnimationFrame(raf); raf = 0; }
     if (s0.dead || !s0.on) return;
+    L.style.overflowY = '';
     const { it, bg } = s0, key = it.dataset.k, W = it.offsetWidth, dx = s0.dx, i = itemOf(key);
     it.style.transition = `transform .42s ${EASE}`;
     if (Math.abs(dx) > W * .55){   // balayage complet : action directe
       const a = dx < 0 ? btnsR(i)[2][0] : btnsL(i)[btnsL(i).length - 1][0];
-      if (a === 'trash' || a === 'archive' || a === 'junk'){ it.style.transform = `translate3d(${dx < 0 ? -W : W}px,0,0)`; setTimeout(() => { bg.remove(); it.style.transform = ''; it.style.transition = ''; it.classList.remove('swiping'); act(a, [key]); }, 300); }
+      if (a === 'trash' || a === 'archive' || a === 'junk'){ it.style.transform = `translate3d(${dx < 0 ? -W : W}px,0,0)`; setTimeout(() => { bg.remove(); it.style.transform = ''; it.style.transition = ''; it.classList.remove('swiping'); act(a, [key]); }, 260); }
       else { close({ it, bg }); setTimeout(() => doSwipe(a, key), 200); }
       return;
     }
@@ -2504,7 +2530,7 @@ function doSwipe(a, key){
     const b = e.target.closest('.swipelayer [data-sa]');
     if (b && open){ e.stopPropagation(); const key = open.it.dataset.k, a = b.dataset.sa, o = open;
       if (a === 'more'){ close(o); const r = o.it.getBoundingClientRect(); setTimeout(() => o.it.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 20, clientY: r.bottom })), 250); return; }
-      if (a === 'trash' || a === 'archive' || a === 'junk'){ o.it.style.transition = `transform .3s ${EASE}`; o.it.style.transform = `translate3d(${-o.it.offsetWidth}px,0,0)`; open = null; setTimeout(() => { o.bg.remove(); o.it.style.transform = ''; o.it.style.transition = ''; o.it.classList.remove('swiping'); act(a, [key]); }, 280); return; }
+      if (a === 'trash' || a === 'archive' || a === 'junk'){ o.it.style.transition = `transform .3s ${EASE}`; o.it.style.transform = `translate3d(${-o.it.offsetWidth}px,0,0)`; open = null; setTimeout(() => { o.bg.remove(); o.it.style.transform = ''; o.it.style.transition = ''; o.it.classList.remove('swiping'); act(a, [key]); }, 260); return; }
       close(o); setTimeout(() => doSwipe(a, key), 200); return; }
     if (open && e.target.closest('.it') === open.it){ e.stopPropagation(); e.preventDefault(); close(); }
   }, true);
@@ -2625,7 +2651,7 @@ async function act(kind, keys, dest){
   ST.items = ST.items.filter(i => !keys.includes(i.key)); keys.forEach(k => ST.sel.delete(k));
   items.forEach(i => { if (!i.seen) bumpUnseen(i.acc, i.box, -1); });
   if (ST.open && keys.includes(ST.open)){ ST.open = null; if (nxt) openMsg(nxt); else { showEmptyView(); document.documentElement.classList.remove('reading'); } }
-  renderList();
+  flipList(renderList);
   try {
     const res = await Promise.all(groups.map(g => role ? N.mail.role(g.acc, g.box, g.uids, role) : N.mail.move(g.acc, g.box, g.uids, dest)));
     const LB = { archive:['archivé','archivés'], trash:['supprimé','supprimés'], junk:['marqué indésirable','marqués indésirables'], move:['déplacé','déplacés'] }[kind];
@@ -2697,7 +2723,7 @@ async function openMsg(key, { keepSel = false } = {}){
   ST.open = key; if (!keepSel){ ST.sel = new Set([key]); }
   document.documentElement.classList.add('reading');
   $('#list').querySelectorAll('.it.on').forEach(e => e.classList.remove('on'));
-  const el = $(`#list .it[data-k="${CSS.escape(key)}"]`); if (el){ el.classList.add('on'); el.scrollIntoView({ block:'nearest' }); }
+  const el = $(`#list .it[data-k="${CSS.escape(key)}"]`); if (el){ el.classList.add('on'); if (!isSmall()) el.scrollIntoView({ block:'nearest' }); }
   renderBulk();
   const tok = ++openTok; clearTimeout(readT);
   // affichage immédiat de l’en-tête, le corps arrive ensuite
@@ -2707,6 +2733,7 @@ async function openMsg(key, { keepSel = false } = {}){
     const m = await N.mail.get(i.acc, i.box, i.uid, { markSeen: markNow });
     if (tok !== openTok) return;
     m.key = key; ST.msg = m;
+    await navIdle(); if (tok !== openTok) return;   // téléphone : le corps du mail est dessiné une fois l'écran arrivé (glissade sans à-coup)
     if (!i.seen && markNow){ i.seen = true; bumpUnseen(i.acc, i.box, -1); updateItemEl(i); markOn(key); }
     else if (!i.seen && SET.markRead === 'delay') readT = setTimeout(() => { if (ST.open === key && !i.seen) act('read', [key]); }, 2000);
     (m.from || []).forEach(a => learn(a, 0.3));
@@ -2798,6 +2825,10 @@ function renderView(m){
       fit(); try { new ResizeObserver(fit).observe(d.body); } catch {}
       d.querySelectorAll('img').forEach(im => im.addEventListener('load', fit));
       d.addEventListener('keydown', e => onKey(e));
+      if (edgeFeed){ const ex = t => f.getBoundingClientRect().left + t.clientX;
+        d.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && e.touches.length === 1) edgeFeed(0, ex(t), t.clientY); }, { passive: true });
+        d.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) edgeFeed(1, ex(t), t.clientY); }, { passive: true });
+        d.addEventListener('touchend', () => edgeFeed(2), { passive: true }); d.addEventListener('touchcancel', () => edgeFeed(2), { passive: true }); }
       d.addEventListener('mouseover', e => { const l = e.target.closest && e.target.closest('a[href]'); showLink(l ? l.href : ''); });
       d.addEventListener('mouseout', () => showLink(''));
       d.addEventListener('click', e => { const l = e.target.closest && e.target.closest('a[href]'); if (l && /^mailto:/i.test(l.href)){ e.preventDefault(); composeMailto(l.href); } });
@@ -2829,9 +2860,16 @@ function showLink(url){
   linkEl.textContent = url; linkEl.style.display = url && /^https?:/i.test(url) ? 'block' : 'none';
 }
 let actionSheet = () => {};   // remplacée sur téléphone (feuille d'actions façon Mail)
+let navIdle = () => Promise.resolve();   // téléphone : attend la fin de la transition d'écran en cours
+let edgeFeed = null;   // téléphone : retour par le bord gauche, aussi depuis le contenu du mail (iframe)
 async function viewAction(v, btn, ev){
   const m = ST.msg; const key = ST.open;
-  if (v === 'back'){ document.documentElement.classList.remove('reading'); ST.open = null; showEmptyView(); renderList(); return; }
+  if (v === 'back'){ document.documentElement.classList.remove('reading'); ST.open = null;
+    if (isSmall()){   // téléphone : rien n'est redessiné pendant la glissade ; la ligne lue perd son surlignage en douceur à l'arrivée (comme Mail)
+      ST.msg = null; const t = openTok;
+      navIdle().then(() => { if (ST.open || t !== openTok) return; showEmptyView(); $('#list').querySelectorAll('.it.on').forEach(e => e.classList.remove('on')); });
+      return; }
+    showEmptyView(); renderList(); return; }
   if (v === 'new') return openComposer();
   if (!key) return;
   if (v === 'prev' || v === 'next') return moveSel(v === 'next' ? 1 : -1);
@@ -3758,7 +3796,7 @@ if (MOBILE && !TABLET){
   const bot = document.createElement('div'); bot.id = 'pBot';
   bot.innerHTML = `<button class="pb round" data-p="filter" title="Filtrer">${ic('filter')}</button><label class="psr">${ic('search')}<input id="pq" placeholder="Recherche" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="pclr hidden" data-p="clear">${ic('x')}</button></label><button class="pb round" data-p="compose" title="Nouveau message">${ic('compose')}</button>`;
   $('#app').append(top, bot);
-  const syncTop = () => { top.querySelector('.ptl b').textContent = $('#ltitle').textContent; { const nu = (ST.items || []).filter(x => !x.seen).length; top.querySelector('.ptl small').textContent = nu ? T(nu + ' non lus') : ''; } R.classList.toggle('pscrolled', $('#list').scrollTop > 44);
+  const syncTop = () => { top.querySelector('.ptl b').textContent = $('#ltitle').textContent; { const nu = (ST.items || []).filter(x => !x.seen).length; top.querySelector('.ptl small').textContent = nu ? T(nu + ' non lus') : ''; } top.classList.toggle('pscrolled', $('#list').scrollTop > 44);
     top.querySelector('[data-p=select]').textContent = T(ST.selMode ? 'OK' : 'Sélectionner'); top.querySelector('[data-p=select]').classList.toggle('on', ST.selMode);
     bot.querySelector('[data-p=filter]').classList.toggle('on', ST.filter !== 'all'); };
   new MutationObserver(syncTop).observe($('#listCol'), { subtree: true, childList: true, characterData: true }); syncTop();
@@ -3779,7 +3817,7 @@ if (MOBILE && !TABLET){
     if (p === 'filter'){ const F = [['all', 'Tous'], ['unread', 'Non lus'], ['flagged', 'Suivis'], ['att', 'Pièces jointes']];
       menuBelow(b, F.map(([f, l]) => ({ ic: ST.filter === f ? 'check' : (f === 'unread' ? 'mail' : f === 'flagged' ? 'star' : f === 'att' ? 'clip' : 'inbox'), label: l, fn: () => { if (R.classList.contains('boxes')) setBoxes(false); ST.filter = f; renderList(); syncTop(); } }))); } });
   // grand titre qui se replie dans la barre du haut au défilement
-  $('#list').addEventListener('scroll', () => { const on = $('#list').scrollTop > 44; if (on !== R.classList.contains('pscrolled')) R.classList.toggle('pscrolled', on); }, { passive: true });
+  $('#list').addEventListener('scroll', () => { const on = $('#list').scrollTop > 44; if (on !== top.classList.contains('pscrolled')) top.classList.toggle('pscrolled', on); }, { passive: true });
 
   // feuille d'actions de la lecture (comme Mail : 4 grandes tuiles + liste)
   actionSheet = key => {
@@ -3811,42 +3849,90 @@ if (MOBILE && !TABLET){
     pnl.addEventListener('touchend', e => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; pnl.style.transition = ''; pnl.style.transform = ''; y0 = null; if (d > 90) shut(); });
   };
 
-  // transitions glissées (empilement à l'iPhone) : l'écran qui arrive glisse depuis la droite, celui d'avant revient depuis la gauche
-  const EASE = 'cubic-bezier(.22,.9,.28,1)', DUR = 420;
-  const slide = (el, from, back) => { if (!el) return;
-    const k0 = back ? 'translate3d(-28%,0,0)' : `translate3d(${from},0,0)`;
-    el.style.willChange = 'transform'; el.style.transform = k0; if (back) el.style.opacity = '.7';   // posé tout de suite : pas d'éclair
-    requestAnimationFrame(() => requestAnimationFrame(() => {   // après le rendu de l'écran : l'iPhone anime sur la carte graphique
-      el.style.transform = ''; el.style.opacity = '';
-      const a = el.animate(back ? [{ transform: k0, opacity: .7 }, { transform: 'translate3d(0,0,0)', opacity: 1 }] : [{ transform: k0 }, { transform: 'translate3d(0,0,0)' }], { duration: DUR, easing: EASE });
-      a.onfinish = a.oncancel = () => { el.style.willChange = ''; };
-    })); };
-  let prev = { r: R.classList.contains('reading'), b: R.classList.contains('boxes') }, dragging = false;
-  new MutationObserver(() => { const r = R.classList.contains('reading'), b = R.classList.contains('boxes');
-    if (!dragging){
-      if (r && !prev.r) slide($('#viewCol'), '100%');
-      else if (!r && prev.r && !b) slide($('#listCol'), 0, true);
-      else if (!b && prev.b && !r) slide($('#listCol'), '100%');
-      else if (b && !prev.b) slide($('#side'), 0, true);
-    }
-    if (b !== prev.b || r !== prev.r) dispatchEvent(new Event('hamama-close-swipe'));
-    prev = { r, b }; }).observe(R, { attributes: true, attributeFilter: ['class'] });
+  /* ===== Navigation façon Mail d'Apple (02/12) =====
+     Boîtes → liste → lecture forment une pile. Pendant une transition les DEUX écrans restent affichés :
+     l'écran du dessus glisse (ombre à gauche), celui du dessous se décale de 30 % et s'assombrit, comme UINavigationController.
+     Seule la propriété `translate` est animée (Web Animations → carte graphique sur iPhone) ; aucun dessin pendant le mouvement.
+     Retour en glissant depuis le bord gauche : l'écran suit le doigt, puis termine selon la distance ET la vitesse du geste. */
+  const EASE = 'cubic-bezier(.32,.72,0,1)', DUR = 500, PAR = .3;
+  const dim = document.createElement('div'); dim.id = 'navdim'; $('#app').append(dim);
+  const SCR = { side: () => [$('#side')], list: () => [$('#listCol'), top, bot], view: () => [$('#viewCol')] };
+  const DEPTH = { side: 0, list: 1, view: 2 };
+  const stateOf = () => R.classList.contains('boxes') ? 'side' : R.classList.contains('reading') ? 'view' : 'list';
+  const lastTop = {};
+  const measure = s => requestAnimationFrame(() => { if (stateOf() !== s || cur || drag) return; const el = SCR[s]()[0]; if (el && el.offsetWidth) lastTop[s] = Math.round(el.getBoundingClientRect().top); });
+  const dimMax = () => R.dataset.tone === 'light' ? .1 : .32;
+  // prépare les deux écrans : `out` = écran normalement caché dans l'état actuel (posé en position fixe), `shown` = écran affiché
+  const stage = (out, shown) => {
+    const deep = DEPTH[out] > DEPTH[shown] ? out : shown, shallow = deep === out ? shown : out;
+    const bx = (out === 'side' || shown === 'side') && !R.classList.contains('boxes'); if (bx) R.classList.add('bxkeep');   // la liste des boîtes garde son style
+    const O = SCR[out](), S = SCR[shown](), D = SCR[deep](), L = SCR[shallow](), els = [...O, ...S];
+    els.forEach(el => el.classList.add('navshow'));
+    if (O[0].id !== 'side'){ O[0].classList.add('navout'); O[0].style.setProperty('--navtop', (lastTop[out] || 0) + 'px'); }
+    D.forEach((el, i) => el.style.zIndex = 20 + i); L.forEach((el, i) => el.style.zIndex = 10 + i);
+    D[0].classList.add('navdeep'); dim.style.display = 'block';
+    return { D, L, els, bx, dm: dimMax() };
+  };
+  const unstage = st => {
+    st.els.forEach(el => { el.classList.remove('navshow', 'navout', 'navdeep'); el.style.zIndex = ''; el.style.translate = ''; });
+    dim.style.display = ''; dim.style.opacity = '';
+    if (st.bx){ const sd = $('#side'); sd.style.transition = 'none'; R.classList.remove('bxkeep'); getComputedStyle(sd).transform; sd.style.transition = ''; }   // pas de tiroir qui glisse après coup
+  };
+  // p = 0 : écran du dessus en place ; p = 1 : écran du dessus sorti à droite (écran du dessous en place)
+  const pos = (st, p) => { const W = innerWidth; return { d: `${Math.round(p * W)}px 0`, l: `${Math.round(-(1 - p) * W * PAR)}px 0`, o: (1 - p) * st.dm }; };
+  const paint = (st, p) => { const k = pos(st, p); st.D.forEach(el => el.style.translate = k.d); st.L.forEach(el => el.style.translate = k.l); dim.style.opacity = k.o; };
+  let cur = null, skip = false, waiters = [];
+  const finish = () => { if (!cur) return; const c = cur; cur = null; c.anims.forEach(a => a.cancel()); c.end(); const w = waiters; waiters = []; w.forEach(f => f()); };
+  const run = (st, p0, p1, dur, ease, done) => {
+    const a = [], k0 = pos(st, p0), k1 = pos(st, p1), o = { duration: dur, easing: ease, fill: 'both' };
+    st.D.forEach(el => a.push(el.animate([{ translate: k0.d }, { translate: k1.d }], o)));
+    st.L.forEach(el => a.push(el.animate([{ translate: k0.l }, { translate: k1.l }], o)));
+    a.push(dim.animate([{ opacity: k0.o }, { opacity: k1.o }], o));
+    const c = cur = { anims: a, end: () => { if (done) done(); unstage(st); } };
+    a[0].finished.then(() => { if (cur === c) finish(); }, () => {});
+  };
+  navIdle = async () => { await new Promise(r => queueMicrotask(r)); if (cur || drag) await new Promise(r => waiters.push(r)); };
+  let prevS = stateOf(), drag = null;
+  new MutationObserver(() => { const s = stateOf(); if (s === prevS) return; const from = prevS; prevS = s;
+    dispatchEvent(new Event('hamama-close-swipe'));
+    if (skip){ skip = false; measure(s); return; }
+    finish(); if (drag) abortDrag();
+    const st = stage(from, s), push = DEPTH[s] > DEPTH[from];
+    run(st, push ? 1 : 0, push ? 0 : 1, DUR, EASE, () => measure(s));
+  }).observe(R, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => measure(stateOf()), 500); addEventListener('resize', () => measure(stateOf()));
 
-  // retour en glissant depuis le bord gauche (lecture → liste, liste → boîtes)
-  let g = null;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX > 24 || $('.asheet') || $('#composer:not(.hidden)')) return;
-    const r = R.classList.contains('reading'), b = R.classList.contains('boxes'); if (b) return;
-    g = { x: t.clientX, y: t.clientY, el: r ? $('#viewCol') : $('#listCol'), under: r ? $('#listCol') : $('#side'), on: false, r }; }, { passive: true });
-  document.addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-    if (!g.on){ if (Math.abs(dy) > 12 && Math.abs(dy) > dx){ g = null; return; } if (dx < 12) return; g.on = true; dragging = true; R.classList.add('edgedrag'); g.under.classList.add('under'); g.el.style.willChange = g.under.style.willChange = 'transform'; }
-    e.preventDefault(); const p = Math.max(0, dx), W = innerWidth;
-    g.el.style.transition = 'none'; g.el.style.transform = `translate3d(${p}px,0,0)`;
-    g.under.style.transition = 'none'; g.under.style.transform = `translate3d(${-W * .28 * (1 - p / W)}px,0,0)`; g.p = p; }, { passive: false });
-  document.addEventListener('touchend', e => { if (!g) return; const s0 = g; g = null; if (!s0.on) return; const W = innerWidth, go = s0.p > W * .33;
-    s0.el.style.transition = `transform .36s ${EASE}`; s0.under.style.transition = `transform .36s ${EASE}`;
-    s0.el.style.transform = go ? `translate3d(${W}px,0,0)` : 'translate3d(0,0,0)'; s0.under.style.transform = go ? 'translate3d(0,0,0)' : `translate3d(${-W * .28}px,0,0)`;
-    setTimeout(() => { s0.el.style.cssText = ''; s0.under.style.transition = ''; s0.under.style.transform = ''; s0.under.style.willChange = ''; s0.under.classList.remove('under'); R.classList.remove('edgedrag');
-      if (go){ if (s0.r) viewAction('back'); else setBoxes(true); } requestAnimationFrame(() => { dragging = false; }); }, 370); });
+  // retour en glissant depuis le bord gauche (lecture → liste, liste → boîtes) ; écouteurs passifs : le défilement n'attend jamais le script
+  const EDGE = 24;
+  const scroller = s => s === 'view' ? $('#vscroll') : $('#list');
+  const abortDrag = () => { const g = drag; drag = null; if (!g || !g.on) return; if (g.raf) cancelAnimationFrame(g.raf); if (g.sc) g.sc.style.overflow = g.ov; unstage(g.st); const w = waiters; waiters = []; w.forEach(f => f()); };
+  const endDrag = cancel => { const g = drag; drag = null; if (!g || !g.on) return;
+    if (g.sc) g.sc.style.overflow = g.ov; if (g.raf) cancelAnimationFrame(g.raf);
+    const W = innerWidth, now = performance.now(), pts = g.pts.filter(q => now - q[1] < 100), v = pts.length > 1 ? (pts[pts.length - 1][0] - pts[0][0]) / Math.max(1, pts[pts.length - 1][1] - pts[0][1]) : 0;   // vitesse en px/ms
+    const go = !cancel && (v > .45 || (g.p > .45 && v > -.2)), p1 = go ? 1 : 0;
+    const dur = Math.round(Math.max(180, Math.min(420, Math.abs(p1 - g.p) * W / Math.max(Math.abs(v), .9))));
+    run(g.st, g.p, p1, dur, 'cubic-bezier(.2,.75,.25,1)', () => { if (go){ skip = true; if (g.s === 'view') viewAction('back'); else setBoxes(true); } else measure(g.s); });
+  };
+  edgeFeed = (type, x, y) => {
+    if (type === 0){ drag = null; if (cur || x > EDGE) return; const s = stateOf(); if (s === 'side' || $('.asheet') || $('.menu') || $('#composer:not(.hidden)') || $('.modal')) return;
+      drag = { x, y, s, on: false, p: 0, pts: [] }; return; }
+    const g = drag; if (!g) return;
+    if (type === 2) return g.on ? endDrag(false) : (drag = null);
+    const dx = x - g.x, dy = y - g.y;
+    if (!g.on){ if (Math.abs(dy) > 10 && Math.abs(dy) > dx){ drag = null; return; } if (dx < 10) return;
+      g.on = true; dispatchEvent(new Event('hamama-close-swipe'));
+      g.st = stage(g.s === 'view' ? 'list' : 'side', g.s);
+      g.sc = scroller(g.s); if (g.sc){ g.ov = g.sc.style.overflow; g.sc.style.overflow = 'hidden'; }   // le contenu ne défile pas pendant le geste
+      g.x = x; }
+    g.p = Math.max(0, Math.min(1, (x - g.x) / innerWidth)); g.pts.push([x, performance.now()]); if (g.pts.length > 8) g.pts.shift();
+    if (!g.raf) g.raf = requestAnimationFrame(() => { g.raf = 0; if (drag === g) paint(g.st, g.p); });
+  };
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1) edgeFeed(0, t.clientX, t.clientY); else drag && endDrag(true); }, { passive: true });
+  document.addEventListener('touchmove', e => { const t = e.touches[0]; if (t && drag) edgeFeed(1, t.clientX, t.clientY); }, { passive: true });
+  document.addEventListener('touchend', () => drag && edgeFeed(2), { passive: true });
+  document.addEventListener('touchcancel', () => drag && endDrag(true), { passive: true });
+  addEventListener('blur', () => drag && endDrag(true));
+  window.__nav = { stateOf, busy: () => !!(cur || drag) };
 }
 
 /* ================= Événements de l’application ================= */

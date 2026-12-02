@@ -112,6 +112,39 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   const listVis = await page.evaluate(() => document.getElementById('list').getBoundingClientRect().width);
   check(listVis >= 380, 'liste réaffichée');
 
+  // --- transitions façon Mail d'Apple (02/12) : les deux écrans visibles pendant la glissade, retour par le bord gauche ---
+  await page.waitForTimeout(600);
+  await page.locator('#list .it').first().tap();
+  await page.waitForTimeout(140);
+  const mid = await page.evaluate(() => { const l = document.getElementById('listCol'), v = document.getElementById('viewCol');
+    const tx = el => new DOMMatrix(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform).m41 + parseFloat((getComputedStyle(el).translate || '0').split(' ')[0] || 0);
+    return { lw: l.getBoundingClientRect().width, vw: v.getBoundingClientRect().width, lx: l.getBoundingClientRect().left, vx: v.getBoundingClientRect().left, dim: getComputedStyle(document.getElementById('navdim')).display }; });
+  check(mid.lw > 300 && mid.vw > 300 && mid.vx > 0 && mid.vx < 390 && mid.lx < 0 && mid.dim === 'block', `pendant l'ouverture : liste qui recule (${Math.round(mid.lx)} px) + lecture qui arrive (${Math.round(mid.vx)} px), assombrie`);
+  await page.waitForTimeout(900);
+  const done1 = await page.evaluate(() => !document.querySelector('.navshow,.navout,.navdeep') && getComputedStyle(document.getElementById('listCol')).display === 'none' && !!document.getElementById('mframe') && document.getElementById('viewCol').getBoundingClientRect().left === 0);
+  check(done1, 'fin de la glissade : lecture en place, corps du mail affiché, écran d’avant rangé');
+  const edge = async (x0, x1, y, steps = 12, pause = 16) => { const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+    for (let i = 1; i <= steps; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / steps, y }] }); await page.waitForTimeout(pause); }
+    const up = async () => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }; up.cdp = cdp; return up; };
+  // retour par le bord gauche en partant du CONTENU du mail (iframe)
+  const fb = await page.locator('#mframe').boundingBox();
+  let up = await edge(4, 170, fb.y + 30);
+  await page.waitForTimeout(80);
+  const under = await page.evaluate(() => ({ l: document.getElementById('listCol').getBoundingClientRect().left, v: document.getElementById('viewCol').getBoundingClientRect().left }));
+  check(under.v > 100 && under.l < 0 && under.l > -130, `bord gauche (sur le mail) : la lecture suit le doigt (${Math.round(under.v)} px), la liste apparaît dessous (${Math.round(under.l)} px)`);
+  { const cdp = up.cdp; for (let x = 190; x <= 250; x += 20){ await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: fb.y + 30 }] }); await page.waitForTimeout(16); } }
+  await page.waitForTimeout(150); await up(); await page.waitForTimeout(800);
+  check(await page.evaluate(() => !document.documentElement.classList.contains('reading') && !document.querySelector('.navshow,.navout') && document.getElementById('listCol').getBoundingClientRect().left === 0), 'bord gauche lâché après la moitié (doigt arrêté) → retour à la liste');
+  // petit geste lent puis relâché → on reste dans la liste (le geste est annulé proprement)
+  up = await edge(4, 60, 500, 6, 40); await page.waitForTimeout(250); await up(); await page.waitForTimeout(700);
+  check(await page.evaluate(() => !document.documentElement.classList.contains('boxes') && !document.documentElement.classList.contains('bxkeep') && !document.querySelector('.navshow,.navout') && document.getElementById('listCol').getBoundingClientRect().left === 0), 'petit geste du bord annulé → la liste revient en place');
+  // geste rapide depuis le bord → liste des boîtes
+  up = await edge(4, 140, 500, 4, 12); await up(); await page.waitForTimeout(800);
+  check(await page.evaluate(() => document.documentElement.classList.contains('boxes') && !document.documentElement.classList.contains('bxkeep') && document.getElementById('side').getBoundingClientRect().left === 0), 'geste rapide du bord (vitesse) → liste des boîtes');
+  await page.locator('#side [data-uni], #side .fold[data-box]').first().tap();
+  await page.waitForTimeout(900);
+
   // --- balayage vers la gauche = supprimer (réglage par défaut) ---
   const before = await page.locator('#list .it').count();
   const box = await page.locator('#list .it').first().boundingBox();

@@ -76,7 +76,7 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
 
   const D = path.join(__dirname, 'tour'); let si = 10;
   const shot = async n => { await page.waitForTimeout(450); await page.screenshot({ path: path.join(D, String(si++) + '-' + n + '.png') }); };
-  const back = async () => { const b = page.locator('.vtop [data-v=back]'); if (await b.count()) await b.tap(); await page.waitForTimeout(400); };
+  const back = async () => { const b = page.locator('.vtop [data-v=back]'); if (await page.evaluate(() => document.documentElement.classList.contains('reading')) && await b.count()) await b.tap(); await page.waitForTimeout(700); };
   // titre replié au défilement + recherche (bug du haut, 01/12)
   await page.evaluate(() => document.getElementById('list').scrollTo(0, 300));
   await page.waitForTimeout(700); await page.screenshot({ path: path.join(D, '00-liste-defilee.png') });

@@ -1106,6 +1106,18 @@ function renderBulk(){
   $('#selModeBtn').classList.toggle('on', ST.selMode);
   if (show){ $('#bulkN').textContent = n + (n > 1 ? ' sélectionnés' : ' sélectionné'); if (n > 1) showMultiView(n); }
 }
+/* Téléphone : quand des mails quittent la liste (supprimer, archiver…), les lignes suivantes remontent en glissant
+   au lieu de sauter (technique FLIP : position avant → après, animée par transform sur la carte graphique) */
+function flipList(fn){
+  const L = $('#list'); if (!MOBILE || !L || !L.offsetHeight) return fn();
+  const box = L.getBoundingClientRect(), lo = box.top - 300, hi = box.bottom + 300, old = new Map(), id = el => el.dataset.k || ('g' + el.textContent);
+  for (const el of L.querySelectorAll('.it,.grp')){ const r = el.getBoundingClientRect(); if (r.bottom < lo) continue; if (r.top > hi) break; old.set(id(el), r.top); }
+  fn();
+  for (const el of L.querySelectorAll('.it,.grp')){ const r = el.getBoundingClientRect(); if (r.bottom < box.top) continue; if (r.top > box.bottom) break;
+    const o = old.get(id(el)), dy = o == null ? 0 : o - r.top;
+    if (o == null) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+    else if (Math.abs(dy) > 1) el.animate([{ transform: `translate3d(0,${dy}px,0)` }, { transform: 'translate3d(0,0,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }); }
+}
 function updateItemEl(i){ const el = $(`#list .it[data-k="${CSS.escape(i.key)}"]`); if (el) el.outerHTML = itemHTML(i); }
 
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ST.filter = b.dataset.f; renderList(); });
@@ -1175,7 +1187,7 @@ function doSwipe(a, key){
   const layer = it => { const i = itemOf(it.dataset.k), bg = document.createElement('div'); bg.className = 'swipelayer';
     bg.style.cssText = `top:${it.offsetTop}px;left:${it.offsetLeft}px;width:${it.offsetWidth}px;height:${it.offsetHeight}px`;
     bg.innerHTML = `<div class="sl l">${html(btnsL(i))}</div><div class="sl r">${html(btnsR(i))}</div>`; it.before(bg); it.classList.add('swiping'); return bg; };
-  const paint = () => { raf = 0; if (!st || !st.on) return; const W = st.it.offsetWidth, wr = st.nr * BW + 10, wl = st.nl * BW + 10;
+  const paint = () => { raf = 0; if (!st || !st.on) return; const W = st.W, wr = st.nr * BW + 10, wl = st.nl * BW + 10;
     let dx = st.dx; const lim = dx < 0 ? -W : W; if (Math.abs(dx) > W * .85) dx = lim * .85 + (dx - lim * .85) * .35;   // résistance au bout
     st.it.style.transform = `translate3d(${dx}px,0,0)`;
     const side = dx < 0 ? st.bg.querySelector('.sl.r') : st.bg.querySelector('.sl.l'), other = dx < 0 ? st.bg.querySelector('.sl.l') : st.bg.querySelector('.sl.r');
@@ -1185,7 +1197,8 @@ function doSwipe(a, key){
   L.addEventListener('touchstart', e => {
     const it = e.target.closest('.it'); if (!it || e.touches.length > 1) return;
     if (open && open.it !== it){ close(); st = { dead: true }; return; }
-    const t = e.touches[0]; st = { it, x: t.clientX, y: t.clientY, dx: 0, on: false, dead: false, base: open && open.it === it ? open.off : 0 };
+    const t = e.touches[0];
+    st = { edge: t.clientX <= 24 && !open, it, x: t.clientX, y: t.clientY, dx: 0, on: false, dead: false, base: open && open.it === it ? open.off : 0 };
     clearTimeout(lp); lp = setTimeout(() => { if (st && !st.on && !st.dead && Math.abs(st.dx) < 8 && !open){ const r = it.getBoundingClientRect(); st.cancel = true; navigator.vibrate && navigator.vibrate(12); it.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: Math.min(t.clientX, innerWidth - 250), clientY: r.bottom })); } }, 520);
   }, { passive: true });
   L.addEventListener('touchmove', e => {
@@ -1193,21 +1206,24 @@ function doSwipe(a, key){
     if (!st.on){
       if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)){ clearTimeout(lp); st.dead = true; if (open) close(); return; }
       if (Math.abs(dx) < 10) return;
+      if (st.edge){ clearTimeout(lp); st.dead = true; return; }   // bord gauche : geste « retour » (navigation), pas un balayage
       clearTimeout(lp); st.on = true; const it = st.it, i = itemOf(it.dataset.k);
       if (open && open.it === it){ st.bg = open.bg; open = null; } else st.bg = layer(it);
-      st.nr = btnsR(i).length; st.nl = btnsL(i).length; it.style.transition = 'none';
+      st.nr = btnsR(i).length; st.nl = btnsL(i).length; it.style.transition = 'none'; st.W = it.offsetWidth;
+      L.style.overflowY = 'hidden';   // la liste ne bouge plus verticalement pendant le balayage (écouteur passif : le défilement n'attend jamais le script)
       st.x = t.clientX - st.base - Math.sign(dx) * 10;
     }
-    e.preventDefault(); st.dx = t.clientX - st.x; if (!raf) raf = requestAnimationFrame(paint);
-  }, { passive: false });
+    st.dx = t.clientX - st.x; if (!raf) raf = requestAnimationFrame(paint);
+  }, { passive: true });
   const end = () => {
     clearTimeout(lp); if (!st) return; const s0 = st; st = null; if (raf){ cancelAnimationFrame(raf); raf = 0; }
     if (s0.dead || !s0.on) return;
+    L.style.overflowY = '';
     const { it, bg } = s0, key = it.dataset.k, W = it.offsetWidth, dx = s0.dx, i = itemOf(key);
     it.style.transition = `transform .42s ${EASE}`;
     if (Math.abs(dx) > W * .55){   // balayage complet : action directe
       const a = dx < 0 ? btnsR(i)[2][0] : btnsL(i)[btnsL(i).length - 1][0];
-      if (a === 'trash' || a === 'archive' || a === 'junk'){ it.style.transform = `translate3d(${dx < 0 ? -W : W}px,0,0)`; setTimeout(() => { bg.remove(); it.style.transform = ''; it.style.transition = ''; it.classList.remove('swiping'); act(a, [key]); }, 300); }
+      if (a === 'trash' || a === 'archive' || a === 'junk'){ it.style.transform = `translate3d(${dx < 0 ? -W : W}px,0,0)`; setTimeout(() => { bg.remove(); it.style.transform = ''; it.style.transition = ''; it.classList.remove('swiping'); act(a, [key]); }, 260); }
       else { close({ it, bg }); setTimeout(() => doSwipe(a, key), 200); }
       return;
     }
@@ -1221,7 +1237,7 @@ function doSwipe(a, key){
     const b = e.target.closest('.swipelayer [data-sa]');
     if (b && open){ e.stopPropagation(); const key = open.it.dataset.k, a = b.dataset.sa, o = open;
       if (a === 'more'){ close(o); const r = o.it.getBoundingClientRect(); setTimeout(() => o.it.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 20, clientY: r.bottom })), 250); return; }
-      if (a === 'trash' || a === 'archive' || a === 'junk'){ o.it.style.transition = `transform .3s ${EASE}`; o.it.style.transform = `translate3d(${-o.it.offsetWidth}px,0,0)`; open = null; setTimeout(() => { o.bg.remove(); o.it.style.transform = ''; o.it.style.transition = ''; o.it.classList.remove('swiping'); act(a, [key]); }, 280); return; }
+      if (a === 'trash' || a === 'archive' || a === 'junk'){ o.it.style.transition = `transform .3s ${EASE}`; o.it.style.transform = `translate3d(${-o.it.offsetWidth}px,0,0)`; open = null; setTimeout(() => { o.bg.remove(); o.it.style.transform = ''; o.it.style.transition = ''; o.it.classList.remove('swiping'); act(a, [key]); }, 260); return; }
       close(o); setTimeout(() => doSwipe(a, key), 200); return; }
     if (open && e.target.closest('.it') === open.it){ e.stopPropagation(); e.preventDefault(); close(); }
   }, true);
@@ -1342,7 +1358,7 @@ async function act(kind, keys, dest){
   ST.items = ST.items.filter(i => !keys.includes(i.key)); keys.forEach(k => ST.sel.delete(k));
   items.forEach(i => { if (!i.seen) bumpUnseen(i.acc, i.box, -1); });
   if (ST.open && keys.includes(ST.open)){ ST.open = null; if (nxt) openMsg(nxt); else { showEmptyView(); document.documentElement.classList.remove('reading'); } }
-  renderList();
+  flipList(renderList);
   try {
     const res = await Promise.all(groups.map(g => role ? N.mail.role(g.acc, g.box, g.uids, role) : N.mail.move(g.acc, g.box, g.uids, dest)));
     const LB = { archive:['archivé','archivés'], trash:['supprimé','supprimés'], junk:['marqué indésirable','marqués indésirables'], move:['déplacé','déplacés'] }[kind];
@@ -1414,7 +1430,7 @@ async function openMsg(key, { keepSel = false } = {}){
   ST.open = key; if (!keepSel){ ST.sel = new Set([key]); }
   document.documentElement.classList.add('reading');
   $('#list').querySelectorAll('.it.on').forEach(e => e.classList.remove('on'));
-  const el = $(`#list .it[data-k="${CSS.escape(key)}"]`); if (el){ el.classList.add('on'); el.scrollIntoView({ block:'nearest' }); }
+  const el = $(`#list .it[data-k="${CSS.escape(key)}"]`); if (el){ el.classList.add('on'); if (!isSmall()) el.scrollIntoView({ block:'nearest' }); }
   renderBulk();
   const tok = ++openTok; clearTimeout(readT);
   // affichage immédiat de l’en-tête, le corps arrive ensuite
@@ -1424,6 +1440,7 @@ async function openMsg(key, { keepSel = false } = {}){
     const m = await N.mail.get(i.acc, i.box, i.uid, { markSeen: markNow });
     if (tok !== openTok) return;
     m.key = key; ST.msg = m;
+    await navIdle(); if (tok !== openTok) return;   // téléphone : le corps du mail est dessiné une fois l'écran arrivé (glissade sans à-coup)
     if (!i.seen && markNow){ i.seen = true; bumpUnseen(i.acc, i.box, -1); updateItemEl(i); markOn(key); }
     else if (!i.seen && SET.markRead === 'delay') readT = setTimeout(() => { if (ST.open === key && !i.seen) act('read', [key]); }, 2000);
     (m.from || []).forEach(a => learn(a, 0.3));
@@ -1515,6 +1532,10 @@ function renderView(m){
       fit(); try { new ResizeObserver(fit).observe(d.body); } catch {}
       d.querySelectorAll('img').forEach(im => im.addEventListener('load', fit));
       d.addEventListener('keydown', e => onKey(e));
+      if (edgeFeed){ const ex = t => f.getBoundingClientRect().left + t.clientX;
+        d.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && e.touches.length === 1) edgeFeed(0, ex(t), t.clientY); }, { passive: true });
+        d.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) edgeFeed(1, ex(t), t.clientY); }, { passive: true });
+        d.addEventListener('touchend', () => edgeFeed(2), { passive: true }); d.addEventListener('touchcancel', () => edgeFeed(2), { passive: true }); }
       d.addEventListener('mouseover', e => { const l = e.target.closest && e.target.closest('a[href]'); showLink(l ? l.href : ''); });
       d.addEventListener('mouseout', () => showLink(''));
       d.addEventListener('click', e => { const l = e.target.closest && e.target.closest('a[href]'); if (l && /^mailto:/i.test(l.href)){ e.preventDefault(); composeMailto(l.href); } });
@@ -1546,9 +1567,16 @@ function showLink(url){
   linkEl.textContent = url; linkEl.style.display = url && /^https?:/i.test(url) ? 'block' : 'none';
 }
 let actionSheet = () => {};   // remplacée sur téléphone (feuille d'actions façon Mail)
+let navIdle = () => Promise.resolve();   // téléphone : attend la fin de la transition d'écran en cours
+let edgeFeed = null;   // téléphone : retour par le bord gauche, aussi depuis le contenu du mail (iframe)
 async function viewAction(v, btn, ev){
   const m = ST.msg; const key = ST.open;
-  if (v === 'back'){ document.documentElement.classList.remove('reading'); ST.open = null; showEmptyView(); renderList(); return; }
+  if (v === 'back'){ document.documentElement.classList.remove('reading'); ST.open = null;
+    if (isSmall()){   // téléphone : rien n'est redessiné pendant la glissade ; la ligne lue perd son surlignage en douceur à l'arrivée (comme Mail)
+      ST.msg = null; const t = openTok;
+      navIdle().then(() => { if (ST.open || t !== openTok) return; showEmptyView(); $('#list').querySelectorAll('.it.on').forEach(e => e.classList.remove('on')); });
+      return; }
+    showEmptyView(); renderList(); return; }
   if (v === 'new') return openComposer();
   if (!key) return;
   if (v === 'prev' || v === 'next') return moveSel(v === 'next' ? 1 : -1);
@@ -2475,7 +2503,7 @@ if (MOBILE && !TABLET){
   const bot = document.createElement('div'); bot.id = 'pBot';
   bot.innerHTML = `<button class="pb round" data-p="filter" title="Filtrer">${ic('filter')}</button><label class="psr">${ic('search')}<input id="pq" placeholder="Recherche" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="pclr hidden" data-p="clear">${ic('x')}</button></label><button class="pb round" data-p="compose" title="Nouveau message">${ic('compose')}</button>`;
   $('#app').append(top, bot);
-  const syncTop = () => { top.querySelector('.ptl b').textContent = $('#ltitle').textContent; { const nu = (ST.items || []).filter(x => !x.seen).length; top.querySelector('.ptl small').textContent = nu ? T(nu + ' non lus') : ''; } R.classList.toggle('pscrolled', $('#list').scrollTop > 44);
+  const syncTop = () => { top.querySelector('.ptl b').textContent = $('#ltitle').textContent; { const nu = (ST.items || []).filter(x => !x.seen).length; top.querySelector('.ptl small').textContent = nu ? T(nu + ' non lus') : ''; } top.classList.toggle('pscrolled', $('#list').scrollTop > 44);
     top.querySelector('[data-p=select]').textContent = T(ST.selMode ? 'OK' : 'Sélectionner'); top.querySelector('[data-p=select]').classList.toggle('on', ST.selMode);
     bot.querySelector('[data-p=filter]').classList.toggle('on', ST.filter !== 'all'); };
   new MutationObserver(syncTop).observe($('#listCol'), { subtree: true, childList: true, characterData: true }); syncTop();
@@ -2496,7 +2524,7 @@ if (MOBILE && !TABLET){
     if (p === 'filter'){ const F = [['all', 'Tous'], ['unread', 'Non lus'], ['flagged', 'Suivis'], ['att', 'Pièces jointes']];
       menuBelow(b, F.map(([f, l]) => ({ ic: ST.filter === f ? 'check' : (f === 'unread' ? 'mail' : f === 'flagged' ? 'star' : f === 'att' ? 'clip' : 'inbox'), label: l, fn: () => { if (R.classList.contains('boxes')) setBoxes(false); ST.filter = f; renderList(); syncTop(); } }))); } });
   // grand titre qui se replie dans la barre du haut au défilement
-  $('#list').addEventListener('scroll', () => { const on = $('#list').scrollTop > 44; if (on !== R.classList.contains('pscrolled')) R.classList.toggle('pscrolled', on); }, { passive: true });
+  $('#list').addEventListener('scroll', () => { const on = $('#list').scrollTop > 44; if (on !== top.classList.contains('pscrolled')) top.classList.toggle('pscrolled', on); }, { passive: true });
 
   // feuille d'actions de la lecture (comme Mail : 4 grandes tuiles + liste)
   actionSheet = key => {
@@ -2528,42 +2556,90 @@ if (MOBILE && !TABLET){
     pnl.addEventListener('touchend', e => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; pnl.style.transition = ''; pnl.style.transform = ''; y0 = null; if (d > 90) shut(); });
   };
 
-  // transitions glissées (empilement à l'iPhone) : l'écran qui arrive glisse depuis la droite, celui d'avant revient depuis la gauche
-  const EASE = 'cubic-bezier(.22,.9,.28,1)', DUR = 420;
-  const slide = (el, from, back) => { if (!el) return;
-    const k0 = back ? 'translate3d(-28%,0,0)' : `translate3d(${from},0,0)`;
-    el.style.willChange = 'transform'; el.style.transform = k0; if (back) el.style.opacity = '.7';   // posé tout de suite : pas d'éclair
-    requestAnimationFrame(() => requestAnimationFrame(() => {   // après le rendu de l'écran : l'iPhone anime sur la carte graphique
-      el.style.transform = ''; el.style.opacity = '';
-      const a = el.animate(back ? [{ transform: k0, opacity: .7 }, { transform: 'translate3d(0,0,0)', opacity: 1 }] : [{ transform: k0 }, { transform: 'translate3d(0,0,0)' }], { duration: DUR, easing: EASE });
-      a.onfinish = a.oncancel = () => { el.style.willChange = ''; };
-    })); };
-  let prev = { r: R.classList.contains('reading'), b: R.classList.contains('boxes') }, dragging = false;
-  new MutationObserver(() => { const r = R.classList.contains('reading'), b = R.classList.contains('boxes');
-    if (!dragging){
-      if (r && !prev.r) slide($('#viewCol'), '100%');
-      else if (!r && prev.r && !b) slide($('#listCol'), 0, true);
-      else if (!b && prev.b && !r) slide($('#listCol'), '100%');
-      else if (b && !prev.b) slide($('#side'), 0, true);
-    }
-    if (b !== prev.b || r !== prev.r) dispatchEvent(new Event('hamama-close-swipe'));
-    prev = { r, b }; }).observe(R, { attributes: true, attributeFilter: ['class'] });
+  /* ===== Navigation façon Mail d'Apple (02/12) =====
+     Boîtes → liste → lecture forment une pile. Pendant une transition les DEUX écrans restent affichés :
+     l'écran du dessus glisse (ombre à gauche), celui du dessous se décale de 30 % et s'assombrit, comme UINavigationController.
+     Seule la propriété `translate` est animée (Web Animations → carte graphique sur iPhone) ; aucun dessin pendant le mouvement.
+     Retour en glissant depuis le bord gauche : l'écran suit le doigt, puis termine selon la distance ET la vitesse du geste. */
+  const EASE = 'cubic-bezier(.32,.72,0,1)', DUR = 500, PAR = .3;
+  const dim = document.createElement('div'); dim.id = 'navdim'; $('#app').append(dim);
+  const SCR = { side: () => [$('#side')], list: () => [$('#listCol'), top, bot], view: () => [$('#viewCol')] };
+  const DEPTH = { side: 0, list: 1, view: 2 };
+  const stateOf = () => R.classList.contains('boxes') ? 'side' : R.classList.contains('reading') ? 'view' : 'list';
+  const lastTop = {};
+  const measure = s => requestAnimationFrame(() => { if (stateOf() !== s || cur || drag) return; const el = SCR[s]()[0]; if (el && el.offsetWidth) lastTop[s] = Math.round(el.getBoundingClientRect().top); });
+  const dimMax = () => R.dataset.tone === 'light' ? .1 : .32;
+  // prépare les deux écrans : `out` = écran normalement caché dans l'état actuel (posé en position fixe), `shown` = écran affiché
+  const stage = (out, shown) => {
+    const deep = DEPTH[out] > DEPTH[shown] ? out : shown, shallow = deep === out ? shown : out;
+    const bx = (out === 'side' || shown === 'side') && !R.classList.contains('boxes'); if (bx) R.classList.add('bxkeep');   // la liste des boîtes garde son style
+    const O = SCR[out](), S = SCR[shown](), D = SCR[deep](), L = SCR[shallow](), els = [...O, ...S];
+    els.forEach(el => el.classList.add('navshow'));
+    if (O[0].id !== 'side'){ O[0].classList.add('navout'); O[0].style.setProperty('--navtop', (lastTop[out] || 0) + 'px'); }
+    D.forEach((el, i) => el.style.zIndex = 20 + i); L.forEach((el, i) => el.style.zIndex = 10 + i);
+    D[0].classList.add('navdeep'); dim.style.display = 'block';
+    return { D, L, els, bx, dm: dimMax() };
+  };
+  const unstage = st => {
+    st.els.forEach(el => { el.classList.remove('navshow', 'navout', 'navdeep'); el.style.zIndex = ''; el.style.translate = ''; });
+    dim.style.display = ''; dim.style.opacity = '';
+    if (st.bx){ const sd = $('#side'); sd.style.transition = 'none'; R.classList.remove('bxkeep'); getComputedStyle(sd).transform; sd.style.transition = ''; }   // pas de tiroir qui glisse après coup
+  };
+  // p = 0 : écran du dessus en place ; p = 1 : écran du dessus sorti à droite (écran du dessous en place)
+  const pos = (st, p) => { const W = innerWidth; return { d: `${Math.round(p * W)}px 0`, l: `${Math.round(-(1 - p) * W * PAR)}px 0`, o: (1 - p) * st.dm }; };
+  const paint = (st, p) => { const k = pos(st, p); st.D.forEach(el => el.style.translate = k.d); st.L.forEach(el => el.style.translate = k.l); dim.style.opacity = k.o; };
+  let cur = null, skip = false, waiters = [];
+  const finish = () => { if (!cur) return; const c = cur; cur = null; c.anims.forEach(a => a.cancel()); c.end(); const w = waiters; waiters = []; w.forEach(f => f()); };
+  const run = (st, p0, p1, dur, ease, done) => {
+    const a = [], k0 = pos(st, p0), k1 = pos(st, p1), o = { duration: dur, easing: ease, fill: 'both' };
+    st.D.forEach(el => a.push(el.animate([{ translate: k0.d }, { translate: k1.d }], o)));
+    st.L.forEach(el => a.push(el.animate([{ translate: k0.l }, { translate: k1.l }], o)));
+    a.push(dim.animate([{ opacity: k0.o }, { opacity: k1.o }], o));
+    const c = cur = { anims: a, end: () => { if (done) done(); unstage(st); } };
+    a[0].finished.then(() => { if (cur === c) finish(); }, () => {});
+  };
+  navIdle = async () => { await new Promise(r => queueMicrotask(r)); if (cur || drag) await new Promise(r => waiters.push(r)); };
+  let prevS = stateOf(), drag = null;
+  new MutationObserver(() => { const s = stateOf(); if (s === prevS) return; const from = prevS; prevS = s;
+    dispatchEvent(new Event('hamama-close-swipe'));
+    if (skip){ skip = false; measure(s); return; }
+    finish(); if (drag) abortDrag();
+    const st = stage(from, s), push = DEPTH[s] > DEPTH[from];
+    run(st, push ? 1 : 0, push ? 0 : 1, DUR, EASE, () => measure(s));
+  }).observe(R, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => measure(stateOf()), 500); addEventListener('resize', () => measure(stateOf()));
 
-  // retour en glissant depuis le bord gauche (lecture → liste, liste → boîtes)
-  let g = null;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX > 24 || $('.asheet') || $('#composer:not(.hidden)')) return;
-    const r = R.classList.contains('reading'), b = R.classList.contains('boxes'); if (b) return;
-    g = { x: t.clientX, y: t.clientY, el: r ? $('#viewCol') : $('#listCol'), under: r ? $('#listCol') : $('#side'), on: false, r }; }, { passive: true });
-  document.addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-    if (!g.on){ if (Math.abs(dy) > 12 && Math.abs(dy) > dx){ g = null; return; } if (dx < 12) return; g.on = true; dragging = true; R.classList.add('edgedrag'); g.under.classList.add('under'); g.el.style.willChange = g.under.style.willChange = 'transform'; }
-    e.preventDefault(); const p = Math.max(0, dx), W = innerWidth;
-    g.el.style.transition = 'none'; g.el.style.transform = `translate3d(${p}px,0,0)`;
-    g.under.style.transition = 'none'; g.under.style.transform = `translate3d(${-W * .28 * (1 - p / W)}px,0,0)`; g.p = p; }, { passive: false });
-  document.addEventListener('touchend', e => { if (!g) return; const s0 = g; g = null; if (!s0.on) return; const W = innerWidth, go = s0.p > W * .33;
-    s0.el.style.transition = `transform .36s ${EASE}`; s0.under.style.transition = `transform .36s ${EASE}`;
-    s0.el.style.transform = go ? `translate3d(${W}px,0,0)` : 'translate3d(0,0,0)'; s0.under.style.transform = go ? 'translate3d(0,0,0)' : `translate3d(${-W * .28}px,0,0)`;
-    setTimeout(() => { s0.el.style.cssText = ''; s0.under.style.transition = ''; s0.under.style.transform = ''; s0.under.style.willChange = ''; s0.under.classList.remove('under'); R.classList.remove('edgedrag');
-      if (go){ if (s0.r) viewAction('back'); else setBoxes(true); } requestAnimationFrame(() => { dragging = false; }); }, 370); });
+  // retour en glissant depuis le bord gauche (lecture → liste, liste → boîtes) ; écouteurs passifs : le défilement n'attend jamais le script
+  const EDGE = 24;
+  const scroller = s => s === 'view' ? $('#vscroll') : $('#list');
+  const abortDrag = () => { const g = drag; drag = null; if (!g || !g.on) return; if (g.raf) cancelAnimationFrame(g.raf); if (g.sc) g.sc.style.overflow = g.ov; unstage(g.st); const w = waiters; waiters = []; w.forEach(f => f()); };
+  const endDrag = cancel => { const g = drag; drag = null; if (!g || !g.on) return;
+    if (g.sc) g.sc.style.overflow = g.ov; if (g.raf) cancelAnimationFrame(g.raf);
+    const W = innerWidth, now = performance.now(), pts = g.pts.filter(q => now - q[1] < 100), v = pts.length > 1 ? (pts[pts.length - 1][0] - pts[0][0]) / Math.max(1, pts[pts.length - 1][1] - pts[0][1]) : 0;   // vitesse en px/ms
+    const go = !cancel && (v > .45 || (g.p > .45 && v > -.2)), p1 = go ? 1 : 0;
+    const dur = Math.round(Math.max(180, Math.min(420, Math.abs(p1 - g.p) * W / Math.max(Math.abs(v), .9))));
+    run(g.st, g.p, p1, dur, 'cubic-bezier(.2,.75,.25,1)', () => { if (go){ skip = true; if (g.s === 'view') viewAction('back'); else setBoxes(true); } else measure(g.s); });
+  };
+  edgeFeed = (type, x, y) => {
+    if (type === 0){ drag = null; if (cur || x > EDGE) return; const s = stateOf(); if (s === 'side' || $('.asheet') || $('.menu') || $('#composer:not(.hidden)') || $('.modal')) return;
+      drag = { x, y, s, on: false, p: 0, pts: [] }; return; }
+    const g = drag; if (!g) return;
+    if (type === 2) return g.on ? endDrag(false) : (drag = null);
+    const dx = x - g.x, dy = y - g.y;
+    if (!g.on){ if (Math.abs(dy) > 10 && Math.abs(dy) > dx){ drag = null; return; } if (dx < 10) return;
+      g.on = true; dispatchEvent(new Event('hamama-close-swipe'));
+      g.st = stage(g.s === 'view' ? 'list' : 'side', g.s);
+      g.sc = scroller(g.s); if (g.sc){ g.ov = g.sc.style.overflow; g.sc.style.overflow = 'hidden'; }   // le contenu ne défile pas pendant le geste
+      g.x = x; }
+    g.p = Math.max(0, Math.min(1, (x - g.x) / innerWidth)); g.pts.push([x, performance.now()]); if (g.pts.length > 8) g.pts.shift();
+    if (!g.raf) g.raf = requestAnimationFrame(() => { g.raf = 0; if (drag === g) paint(g.st, g.p); });
+  };
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1) edgeFeed(0, t.clientX, t.clientY); else drag && endDrag(true); }, { passive: true });
+  document.addEventListener('touchmove', e => { const t = e.touches[0]; if (t && drag) edgeFeed(1, t.clientX, t.clientY); }, { passive: true });
+  document.addEventListener('touchend', () => drag && edgeFeed(2), { passive: true });
+  document.addEventListener('touchcancel', () => drag && endDrag(true), { passive: true });
+  addEventListener('blur', () => drag && endDrag(true));
+  window.__nav = { stateOf, busy: () => !!(cur || drag) };
 }
 
 /* ================= Événements de l’application ================= */

@@ -183,8 +183,8 @@ main{position:absolute;top:calc(var(--hh) + var(--sat));left:0;right:0;bottom:0;
 .lempty .big{font-size:36px;margin-bottom:8px}
 .bar{position:absolute;top:0;left:0;right:0;height:2px;overflow:hidden;z-index:4;opacity:0;transition:opacity .34s}
 .bar.on{opacity:1}
-.bar::after{content:"";position:absolute;top:0;height:100%;width:35%;background:var(--accent);border-radius:2px;animation:bar 1.1s ease-in-out infinite}
-@keyframes bar{0%{left:-35%}100%{left:100%}}
+.bar::after{content:"";position:absolute;top:0;left:0;height:100%;width:35%;will-change:transform;background:var(--accent);border-radius:2px;animation:bar 1.1s ease-in-out infinite}
+@keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(286%)}}
 .skel{height:64px;border-radius:var(--rc);margin:0 0 6px;background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
@@ -660,10 +660,10 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 .noacc .hmid #compose{display:none!important}
 
 /* ===== Téléphone : liste des boîtes en plein écran + barre du haut à la taille de la recherche (21/11) ===== */
-:is(.mobile,.narrow).boxes #side{transform:none!important;top:calc(var(--hh) + var(--sat));left:0;right:0;width:auto;box-shadow:none;border-right:0;padding-top:0;z-index:30;transition:none}
-:is(.mobile,.narrow).boxes #listCol,:is(.mobile,.narrow).boxes #viewCol{display:none!important}
-:is(.mobile,.narrow).boxes #sideBtn{display:none}
-:is(.mobile,.narrow).boxes #drawerBack{display:none!important}
+:is(.mobile,.narrow):is(.boxes,.bxkeep) #side{transform:none!important;top:calc(var(--hh) + var(--sat));left:0;right:0;width:auto;box-shadow:none;border-right:0;padding-top:0;z-index:30;transition:none}
+:is(.mobile,.narrow):is(.boxes,.bxkeep) #listCol,:is(.mobile,.narrow):is(.boxes,.bxkeep) #viewCol{display:none!important}
+:is(.mobile,.narrow):is(.boxes,.bxkeep) #sideBtn{display:none}
+:is(.mobile,.narrow):is(.boxes,.bxkeep) #drawerBack{display:none!important}
 :is(.mobile,.narrow) header{--ib:42px;--is:22px}
 :is(.mobile,.narrow){--hh:58px}
 :is(.mobile,.narrow) header .logo,:is(.mobile,.narrow) header .logo .mark,:is(.mobile,.narrow) header .ibtn,:is(.mobile,.narrow) #compose{flex:none}
@@ -678,7 +678,7 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 
 /* ===== Téléphone : style moderne, minimaliste et fluide (21/11) ===== */
 :is(.mobile,.narrow) header{border-bottom:0;--ib:44px;--is:22px;padding-left:10px;padding-right:10px;gap:6px}
-:is(.mobile,.narrow):not(.boxes) header .logo{display:none}
+:is(.mobile,.narrow):not(:is(.boxes,.bxkeep)) header .logo{display:none}
 /* icônes aux bords fondus : fond teinté doux, sans arête nette */
 :is(.mobile,.narrow) header .logo .mark{border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(var(--accent-rgb),.30),rgba(var(--accent-rgb),.10) 70%,rgba(var(--accent-rgb),0));color:var(--accent);box-shadow:none}
 :is(.mobile,.narrow) header .ibtn{border-radius:50%;color:var(--text)}
@@ -752,36 +752,36 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 .mobile.reading #toasts{bottom:calc(80px + var(--sab))}
 
 /* ===== Téléphone : boîtes en cartes, façon Mail d'Apple, couleurs Hamama (23/11) ===== */
-.mobile.boxes header{height:0;min-height:0;padding:0;border:0;overflow:visible;background:none;z-index:41}
-.mobile.boxes header > :not(.hmid),.mobile.boxes header .srch{display:none!important}
-.mobile.boxes #side{top:0!important;padding:var(--sat) 0 0}
-.mobile.boxes #side .fl{padding:0 16px 12px}
+.mobile:is(.boxes,.bxkeep) header{height:0;min-height:0;padding:0;border:0;overflow:visible;background:none;z-index:41}
+.mobile:is(.boxes,.bxkeep) header > :not(.hmid),.mobile:is(.boxes,.bxkeep) header .srch{display:none!important}
+.mobile:is(.boxes,.bxkeep) #side{top:0!important;padding:var(--sat) 0 0}
+.mobile:is(.boxes,.bxkeep) #side .fl{padding:0 16px 12px}
 .mobile .bxhead{display:none}
-.mobile.boxes .bxhead{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 10px;padding:10px 16px 8px;min-height:62px}
+.mobile:is(.boxes,.bxkeep) .bxhead{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 10px;padding:10px 16px 8px;min-height:62px}
 .mobile .bxt{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.2;padding-left:48px}
 .mobile .bxt b{font-size:18px;font-weight:700;letter-spacing:-.01em}
 .mobile .bxt small{font-size:12.5px;color:var(--muted);margin-top:2px}
 .mobile .bxbtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(128,128,128,.16);color:var(--text);--is:23px}
 .mobile .bxbtn:active{background:rgba(128,128,128,.26)}
-.mobile.boxes .bxcard{background:rgba(128,128,128,.11);border-radius:26px;padding:4px 0;margin-bottom:22px;overflow:hidden}
-[data-tone=light].mobile.boxes .bxcard,[data-tone=light] .mobile.boxes .bxcard{background:rgba(255,255,255,.75)}
-.mobile.boxes .bxcard .fold{position:relative;height:58px;border-radius:0;padding:0 16px 0 calc(18px + var(--dp,0) * 22px);gap:16px;font-size:17.5px;--is:25px;background:none}
-.mobile.boxes .bxcard .fold svg{color:var(--accent);stroke-width:1.8}
-.mobile.boxes .bxcard .fold + .fold::before{content:"";position:absolute;top:0;right:16px;left:calc(59px + var(--dp,0) * 22px);height:1px;background:var(--line2)}
-.mobile.boxes .bxcard .fold:active{background:rgba(128,128,128,.12)}
-.mobile.boxes .bxcard .fold.on{background:rgba(var(--accent-rgb),.10)}
-.mobile.boxes .bxcard .fold .n{font-size:16px;font-weight:500;color:var(--muted);background:none;padding:0}
-.mobile.boxes .bxcard .fold.unread .n{color:var(--text);font-weight:700}
-.mobile.boxes .bxcard .chv{display:grid;place-items:center;margin-right:-4px;--is:19px}
-.mobile.boxes .bxcard .chv svg{color:var(--muted)!important;opacity:.7}
+.mobile:is(.boxes,.bxkeep) .bxcard{background:rgba(128,128,128,.11);border-radius:26px;padding:4px 0;margin-bottom:22px;overflow:hidden}
+[data-tone=light].mobile:is(.boxes,.bxkeep) .bxcard,[data-tone=light] .mobile:is(.boxes,.bxkeep) .bxcard{background:rgba(255,255,255,.75)}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold{position:relative;height:58px;border-radius:0;padding:0 16px 0 calc(18px + var(--dp,0) * 22px);gap:16px;font-size:17.5px;--is:25px;background:none}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold svg{color:var(--accent);stroke-width:1.8}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold + .fold::before{content:"";position:absolute;top:0;right:16px;left:calc(59px + var(--dp,0) * 22px);height:1px;background:var(--line2)}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold:active{background:rgba(128,128,128,.12)}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold.on{background:rgba(var(--accent-rgb),.10)}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold .n{font-size:16px;font-weight:500;color:var(--muted);background:none;padding:0}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold.unread .n{color:var(--text);font-weight:700}
+.mobile:is(.boxes,.bxkeep) .bxcard .chv{display:grid;place-items:center;margin-right:-4px;--is:19px}
+.mobile:is(.boxes,.bxkeep) .bxcard .chv svg{color:var(--muted)!important;opacity:.7}
 .chv{display:none}
-.mobile.boxes #side .acct{margin:0}
-.mobile.boxes #side .acct > .ah{font-size:24px;font-weight:800;letter-spacing:-.01em;padding:4px 8px 12px;color:var(--text);text-transform:none;gap:10px}
-.mobile.boxes #side .acct > .ah .dot{display:none}
-.mobile.boxes #side .acct > .ah svg{width:22px;height:22px;margin-left:auto;opacity:.85}
-.mobile.boxes #side .sfoot{padding:10px 16px calc(22px + var(--sab));background:none}
-.mobile.boxes #side .sfoot .btn{width:auto;flex:0 0 auto;padding:0 22px;margin-right:auto}
-.mobile.boxes #side .sfoot .btn{height:52px;border-radius:26px;background:rgba(128,128,128,.11);font-size:16px;color:var(--text);--is:20px}
+.mobile:is(.boxes,.bxkeep) #side .acct{margin:0}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah{font-size:24px;font-weight:800;letter-spacing:-.01em;padding:4px 8px 12px;color:var(--text);text-transform:none;gap:10px}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah .dot{display:none}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah svg{width:22px;height:22px;margin-left:auto;opacity:.85}
+.mobile:is(.boxes,.bxkeep) #side .sfoot{padding:10px 16px calc(22px + var(--sab));background:none}
+.mobile:is(.boxes,.bxkeep) #side .sfoot .btn{width:auto;flex:0 0 auto;padding:0 22px;margin-right:auto}
+.mobile:is(.boxes,.bxkeep) #side .sfoot .btn{height:52px;border-radius:26px;background:rgba(128,128,128,.11);font-size:16px;color:var(--text);--is:20px}
 
 /* ===== Téléphone : rédaction et lecture lisibles (23/11) ===== */
 html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
@@ -867,7 +867,7 @@ html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
 .mobile .bulk{--is:24px}
 .mobile .bxbtn{--is:25px}
 .mobile .menu button{--is:24px}
-.mobile.boxes .bxcard .fold{--is:27px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold{--is:27px}
 .mobile .chead{--is:26px}
 .mobile .swipebg{font-size:15px;--is:24px}
 .mobile .seg.wrap{flex-wrap:wrap;gap:6px;background:none;padding:0}
@@ -893,14 +893,14 @@ html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
 .mobile .it{padding-left:10px;gap:12px}
 .mobile .grp{padding-left:8px}
 .mobile :is(.mobile,.narrow) header,.mobile header{padding-left:4px}
-.mobile.boxes #side .fl{padding-left:8px;padding-right:10px}
-.mobile.boxes .bxcard .fold{padding-left:calc(12px + var(--dp,0) * 22px);gap:14px}
-.mobile.boxes .bxcard .fold + .fold::before{left:calc(53px + var(--dp,0) * 22px)}
-.mobile.boxes #side .acct > .ah{padding-left:4px}
-.mobile.boxes .bxt{align-items:flex-start;padding-left:4px}
-.mobile.boxes .bxt b{font-size:26px;font-weight:800}
-.mobile.boxes .bxhead{padding-left:12px;padding-right:12px}
-.mobile.boxes #side .sfoot{padding-left:8px}
+.mobile:is(.boxes,.bxkeep) #side .fl{padding-left:8px;padding-right:10px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold{padding-left:calc(12px + var(--dp,0) * 22px);gap:14px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold + .fold::before{left:calc(53px + var(--dp,0) * 22px)}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah{padding-left:4px}
+.mobile:is(.boxes,.bxkeep) .bxt{align-items:flex-start;padding-left:4px}
+.mobile:is(.boxes,.bxkeep) .bxt b{font-size:26px;font-weight:800}
+.mobile:is(.boxes,.bxkeep) .bxhead{padding-left:12px;padding-right:12px}
+.mobile:is(.boxes,.bxkeep) #side .sfoot{padding-left:8px}
 .mobile :is(.mobile,.narrow) .vin,.mobile .vin{padding-left:12px;padding-right:12px}
 .mobile .vtop{padding-left:4px}
 .mobile #composer.phone .cf{padding-left:12px}
@@ -918,12 +918,12 @@ html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
 .mobile .lhead{padding-top:4px;padding-bottom:2px}
 .mobile .lhead h2{font-size:25px}
 .mobile .chips{padding-bottom:4px}
-.mobile.boxes .bxcard .fold{height:48px;font-size:16.5px;--is:24px}
-.mobile.boxes .bxcard{margin-bottom:16px;border-radius:22px}
-.mobile.boxes .bxcard .fold + .fold::before{left:calc(50px + var(--dp,0) * 22px)}
-.mobile.boxes #side .acct > .ah{font-size:21px;padding-bottom:8px}
-.mobile.boxes .bxhead{min-height:52px;margin-bottom:4px;padding-top:6px;padding-bottom:4px}
-.mobile.boxes .bxt b{font-size:24px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold{height:48px;font-size:16.5px;--is:24px}
+.mobile:is(.boxes,.bxkeep) .bxcard{margin-bottom:16px;border-radius:22px}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold + .fold::before{left:calc(50px + var(--dp,0) * 22px)}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah{font-size:21px;padding-bottom:8px}
+.mobile:is(.boxes,.bxkeep) .bxhead{min-height:52px;margin-bottom:4px;padding-top:6px;padding-bottom:4px}
+.mobile:is(.boxes,.bxkeep) .bxt b{font-size:24px}
 
 /* ===== Windows (23/11) : mêmes réglages que le téléphone — texte plus gras, icônes plus nettes, dossiers en carte, plus compact ===== */
 html:not(.mobile):not([data-weight=fin]) body{font-weight:500}
@@ -952,9 +952,9 @@ html:not(.mobile) .lhead{padding-left:14px}
 html:not(.mobile) .chips{padding-left:14px}
 
 /* iPhone : « Ajouter un compte » dans la liste (plus sous le bouton Écrire), rien ne flotte quand on fait défiler */
-.mobile.boxes #side .sfoot{display:none!important}
-.mobile.boxes #side .fl{padding-bottom:calc(96px + var(--sab))}
-.mobile.boxes .bxcard.bxadd .fold svg{color:var(--accent)}
+.mobile:is(.boxes,.bxkeep) #side .sfoot{display:none!important}
+.mobile:is(.boxes,.bxkeep) #side .fl{padding-bottom:calc(96px + var(--sab))}
+.mobile:is(.boxes,.bxkeep) .bxcard.bxadd .fold svg{color:var(--accent)}
 .mobile .fl,.mobile #list,.mobile #vscroll,.mobile .cbody,.mobile .card,.mobile .menu,.mobile .fpick{overscroll-behavior:contain}
 
 /* ===== Windows : fenêtre de rédaction séparée (23/11) ===== */
@@ -1007,7 +1007,7 @@ html:not(.mobile) .vbar{overflow:hidden}
 .mobile .vbot{gap:0}
 .mobile .vbot button + button{border-left:0}
 /* boîtes : titre de section un peu plus détaché */
-.mobile.boxes #side .acct{margin-top:6px}
+.mobile:is(.boxes,.bxkeep) #side .acct{margin-top:6px}
 
 /* ===== iPhone (26/11 soir) : style Mail d'Apple, commandes Hamama conservées ===== */
 #lsub{display:none}
@@ -1017,11 +1017,11 @@ html:not(.mobile) .vbar{overflow:hidden}
 .mobile .lhead #lsub{order:3;flex-basis:100%}
 .mobile .it .dt::after{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);margin:0 2px 1px 8px;opacity:.7}
 .mobile .it .pv{-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;white-space:normal;overflow:hidden}
-.mobile.boxes .bxhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.mobile.boxes .bxt{grid-column:2;align-items:center;padding-left:0}
-.mobile.boxes .bxt b{font-size:19px;font-weight:750}
-.mobile.boxes .bxhead .bxbtn{grid-column:3;justify-self:end}
-.mobile.boxes #side .acct > .ah{font-size:24px;font-weight:800;padding:10px 12px 10px}
+.mobile:is(.boxes,.bxkeep) .bxhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.mobile:is(.boxes,.bxkeep) .bxt{grid-column:2;align-items:center;padding-left:0}
+.mobile:is(.boxes,.bxkeep) .bxt b{font-size:19px;font-weight:750}
+.mobile:is(.boxes,.bxkeep) .bxhead .bxbtn{grid-column:3;justify-self:end}
+.mobile:is(.boxes,.bxkeep) #side .acct > .ah{font-size:24px;font-weight:800;padding:10px 12px 10px}
 .mobile .menu button.red span{color:#e5534b}
 
 /* ===== Windows (26/11) : même style que le téléphone ===== */
@@ -1072,7 +1072,7 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .mobile:not(.tablet) body{font-family:var(--uif),-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 /* barre du haut */
 .mobile:not(.tablet) #pTop{display:flex;position:fixed;left:0;right:0;top:0;z-index:40;padding:calc(var(--sat) + 6px) 14px 8px;align-items:center;gap:10px;background:linear-gradient(var(--bg) 72%,color-mix(in srgb,var(--bg) 0%,transparent))}
-.mobile.boxes #pTop,.mobile.reading #pTop{display:none}
+.mobile:is(.boxes,.bxkeep) #pTop,.mobile.reading #pTop{display:none}
 .pb{display:grid;place-items:center;color:var(--text);background:color-mix(in srgb,var(--text) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--text) 10%,transparent);box-shadow:0 4px 14px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent;transition:transform .31s,background .31s}
 .pb:active{transform:scale(.92)}
 .pb.round{width:44px;height:44px;border-radius:50%;flex:none}
@@ -1083,7 +1083,7 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 #pTop .ptl b{font-size:16px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #pTop .ptl small{font-size:12.5px;line-height:1.2;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #pTop .ptl small .unp{font-size:10.5px;padding:1px 6px}
-.mobile.pscrolled #pTop .ptl{opacity:1;transform:none}
+.mobile #pTop.pscrolled .ptl{opacity:1;transform:none}
 #pTop .sp{flex:1}
 /* liste : grand titre façon Mail, qui se replie au défilement */
 .mobile:not(.tablet){--hh:0px!important}
@@ -1124,7 +1124,7 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 #pBot .pclr{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--text) 22%,transparent);color:var(--bg)}
 #pBot .pclr svg{width:14px;height:14px;stroke-width:3}
 #pBot .pb.round{width:48px;height:48px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
-.mobile.boxes #side .fl{padding-bottom:calc(var(--sab) + 92px)!important}
+.mobile:is(.boxes,.bxkeep) #side .fl{padding-bottom:calc(var(--sab) + 92px)!important}
 /* lecture : barre du haut Retour + ▲▼, barre du bas en capsule + Écrire */
 .mobile:not(.tablet) .vtop .backBtn{width:auto!important;min-width:48px;padding:0 12px 0 8px!important;gap:4px;border-radius:24px;background:color-mix(in srgb,var(--text) 9%,var(--bg));display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;flex-wrap:nowrap}
 .mobile:not(.tablet) .vtop .backBtn svg{flex:none}
@@ -1165,9 +1165,6 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .asheet .asl button{width:100%;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:16.5px;color:var(--text)}
 .asheet .asl button + button{border-top:1px solid var(--line)}
 .asheet .asl button svg{width:22px;height:22px;color:var(--accent)}
-/* retour par le bord : l'écran d'avant reste visible dessous */
-.mobile.edgedrag .under{display:flex!important;position:fixed!important;inset:0!important;z-index:0!important}
-.mobile.edgedrag #viewCol,.mobile.edgedrag #listCol:not(.under){z-index:5;background:var(--bg)}
 /* Repères de couleur (01/12, comme Proton Mail / Airmail) : avatars colorés par expéditeur, étiquettes de couleur, pastille « X non lus » */
 [data-marks=on] .it .av{background:color-mix(in srgb,var(--avc) 24%,var(--bg))!important;color:color-mix(in srgb,var(--avc) 82%,var(--text))!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--avc) 45%,transparent)}
 [data-tone=light][data-marks=on] .it .av{background:color-mix(in srgb,var(--avc) 18%,#fff)!important;color:color-mix(in srgb,var(--avc) 80%,#000)!important}
@@ -1199,7 +1196,7 @@ html:not(.mobile):not(.narrow) .hmid #compose{margin-right:-1px}
 #ltitle{white-space:nowrap;overflow:hidden;min-width:0}
 .mobile #side .fl,.mobile #list,.mobile .menu,.mobile .fpick{overflow-x:hidden!important;touch-action:pan-y}
 .mobile #vscroll,.mobile .cbody,.mobile .card{overflow-x:hidden!important}
-.mobile.boxes .bxhead{margin-left:-8px!important;margin-right:-10px!important;padding-left:8px!important;padding-right:10px!important}
+.mobile:is(.boxes,.bxkeep) .bxhead{margin-left:-8px!important;margin-right:-10px!important;padding-left:8px!important;padding-right:10px!important}
 .mobile #side,.mobile #listCol,.mobile #viewCol,.mobile main{max-width:100vw;overflow-x:hidden}
 .mobile .ptr{max-width:100%;overflow:hidden}
 
@@ -1222,6 +1219,19 @@ html:not(.mobile) #list .it .pv{font-size:13px;margin-top:3px;line-height:1.4;--
 html:not(.mobile) #list .it .tags{margin-top:6px}
 html:not(.mobile) #list .it.on{background:rgba(var(--accent-rgb),.16)}
 html:not(.mobile) #ltitle{font-size:26px!important;font-weight:700!important;letter-spacing:-.015em}
+/* ===== Navigation façon iPhone (02/12) : pendant une transition, les deux écrans restent visibles
+   (écran du dessus qui glisse avec une ombre, écran du dessous décalé de 30 % et assombri), propriété `translate`
+   animée par la carte graphique, aucune mise en page pendant le mouvement ===== */
+.mobile #listCol.navshow,.mobile #viewCol.navshow{display:flex!important}
+.mobile #listCol.navout,.mobile #viewCol.navout{position:fixed!important;top:var(--navtop,0px)!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important}
+.mobile:not(.tablet) #pTop.navshow,.mobile:not(.tablet) #pBot.navshow{display:flex!important}
+.mobile .navdeep{box-shadow:-8px 0 30px rgba(0,0,0,.22)}
+.mobile .navout,.mobile .navout *{pointer-events:none!important}
+#navdim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:15;display:none}
+.mobile:not(.tablet) #listCol,.mobile:not(.tablet) #viewCol,.mobile:not(.tablet) #side{background:var(--bg)}
+/* squelettes : pulsation d'opacité (carte graphique) au lieu d'un dégradé qui se repeint à chaque image */
+.mobile .skel{background:var(--panel2);animation:skp 1.3s ease-in-out infinite}
+@keyframes skp{50%{opacity:.45}}
 </style>
 </head>
 <body>
