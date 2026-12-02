@@ -1070,10 +1070,9 @@ function itemHTML(i){
   const tags = chips.length ? `<div class="tags">${chips.map(([c, l, raw]) => `<span class="tg" style="--tc:${c}"${raw ? ' data-notr' : ''}>${esc(raw ? l : T(l))}</span>`).join('')}</div>` : '';
   return `<div class="${cls}" data-k="${esc(i.key)}" draggable="true">
     ${avatar(whoA || { name: who }).replace('class="av ', `style="--avc:${avColor((whoA && whoA.address) || who)}" class="av `).replace('</div>', `<span class="ck">${ic('check')}</span></div>`)}
-    <div class="bd"><div class="r1"><span class="fr">${i.draft || role === 'drafts' ? '<span style="color:#f87171">Brouillon</span> · ' : ''}<span data-notr>${esc(who)}</span></span><span class="dt">${ST.view && ST.view.uni || ST.search ? `<span class="adot" style="background:${accColor(a)}" title="${esc(accLabel(a))}"></span>` : ''}${fmtDate(i.date)}</span></div>
+    <div class="bd"><div class="r1"><span class="fr">${i.draft || role === 'drafts' ? '<span style="color:#f87171">Brouillon</span> · ' : ''}<span data-notr>${esc(who)}</span></span><span class="dt">${ST.view && ST.view.uni || ST.search ? `<span class="adot" style="background:${accColor(a)}" title="${esc(accLabel(a))}"></span>` : ''}${fmtDate(i.date)}</span>${qa ? `<div class="qa">${qa}</div>` : ''}</div>
     <div class="sb"><span class="s"${i.subject ? ' data-notr' : ''}>${esc(i.subject || '(sans objet)')}</span>${i.att ? ic('clip') : ''}${i.answered ? `<span title="Répondu" style="display:flex">${ic('reply')}</span>` : ''}${i.flagged ? `<span class="star" style="display:flex">${ic('star')}</span>` : ''}</div>
-    <div class="pv" data-notr>${esc(i.preview || '')}</div>${tags}</div>
-    ${qa ? `<div class="qa">${qa}</div>` : ''}</div>`;
+    <div class="pv" data-notr>${esc(i.preview || '')}</div>${tags}</div></div>`;
 }
 function renderList(skeleton){
   const el = $('#list'), items = visible();
