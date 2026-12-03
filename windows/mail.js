@@ -201,9 +201,10 @@ async function folders(id) {
     const depth = f.path.split(f.delimiter || '/').length - 1 - (/^\[(gmail|google mail)\]/i.test(f.path) ? 1 : 0) - (/^INBOX[./]/i.test(f.path) ? 1 : 0);
     return { path: f.path, name: sp ? sp[1] : f.name, role: sp ? sp[0] : null, order: sp ? sp[2] : 50, depth: sp ? 0 : Math.max(0, depth), unseen: f.status ? f.status.unseen || 0 : 0, total: f.status ? f.status.messages || 0 : 0, delimiter: f.delimiter };
   });
-  out.sort((a, b) => a.order - b.order || a.path.localeCompare(b.path, 'fr', { sensitivity: 'base' }));
-  writeCache(id, { folders: out });
-  return out;
+  const shown = out.filter(f => f.path !== SYNC_BOX);   // dossier technique de synchronisation des bloqués
+  shown.sort((a, b) => a.order - b.order || a.path.localeCompare(b.path, 'fr', { sensitivity: 'base' }));
+  writeCache(id, { folders: shown });
+  return shown;
 }
 async function roleBox(id, role) {
   let fl = readCache(id).folders;
@@ -282,7 +283,11 @@ async function list(id, box, { offset = 0, limit = 50 } = {}) {
     if (!total) { if (!offset) writeList(id, box, []); return { items: [], total: 0, more: false }; }
     const end = total - offset; if (end < 1) return { items: [], total, more: false };
     const start = Math.max(1, end - limit + 1);
-    const items = (await fetchItems(c, id, box, `${start}:${end}`, false)).sort((a, b) => b.seq - a.seq);
+    let items = (await fetchItems(c, id, box, `${start}:${end}`, false)).sort((a, b) => b.seq - a.seq);
+    if (box === 'INBOX' && BLOCKED.length){   // 03/12 : un message d'un expéditeur bloqué arrivé quand Hamama était fermé
+      const bad = items.filter(m => m.from && m.from[0] && isBlocked(m.from[0].address));
+      if (bad.length){ items = items.filter(m => !bad.includes(m)); setTimeout(() => sweep(id).then(n => { if (n) onEvent('new-mail', { acc: id, items: [], blocked: n }); }).catch(() => {}), 0); }
+    }
     if (!offset) writeList(id, box, items);
     return { items, total, more: start > 1 };
   });
@@ -449,10 +454,42 @@ function cached(id, box) { const c = readCache(id); let items = box && c.lists ?
 /* ---------------- Expéditeurs bloqués → Indésirables ---------------- */
 let BLOCKED = [];   // 'adresse@domaine.fr' ou '@domaine.fr' (tout le domaine)
 const blockFile = () => path.join(DIR, 'blocked.json');
-function loadBlocked() { try { BLOCKED = JSON.parse(fs.readFileSync(blockFile(), 'utf8')).filter(x => typeof x === 'string'); } catch { BLOCKED = []; } }
-function saveBlocked() { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(blockFile(), JSON.stringify(BLOCKED, null, 1)); }
+let BL_TS = 0;   // date de la dernière modification de la liste (pour savoir quelle copie est la plus récente)
+function loadBlocked() { try { const j = JSON.parse(fs.readFileSync(blockFile(), 'utf8')); const l = Array.isArray(j) ? j : j.list; BLOCKED = (l || []).filter(x => typeof x === 'string'); BL_TS = Array.isArray(j) ? 0 : +j.ts || 0; } catch { BLOCKED = []; BL_TS = 0; } }
+function saveBlocked(ts = Date.now()) { BL_TS = ts; fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(blockFile(), JSON.stringify({ list: BLOCKED, ts: BL_TS }, null, 1)); }
+/* 03/12 : la liste des bloqués voyage avec le compte mail (PC ↔ téléphone) : elle est rangée dans un petit message
+   du dossier « Hamama » de la boîte mail ; chaque appareil reprend la version la plus récente. */
+const SYNC_BOX = 'Hamama', SYNC_SUBJ = 'Hamama - expediteurs bloques';
+async function pushBlocked(id) {
+  const c = await client(id); await c.mailboxCreate(SYNC_BOX).catch(() => {});
+  const body = JSON.stringify({ list: BLOCKED, ts: BL_TS });
+  const msg = `From: Hamama <hamama@hamama.invalid>\r\nTo: Hamama <hamama@hamama.invalid>\r\nSubject: ${SYNC_SUBJ}\r\nDate: ${new Date().toUTCString()}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\nX-Hamama-Blocked: 1\r\n\r\nListe des expediteurs bloques par Hamama (ne pas modifier).\r\n${body}\r\n`;
+  await withBox(id, SYNC_BOX, async b => {
+    const old = await b.search({ subject: SYNC_SUBJ }, { uid: true }).catch(() => []);
+    await b.append(SYNC_BOX, Buffer.from(msg, 'utf8'), ['\\Seen']);
+    if (old && old.length) await b.messageDelete(old.join(','), { uid: true }).catch(() => {});
+  });
+}
+async function pullBlocked(id) {
+  const c = await client(id);
+  const boxes = await c.list().catch(() => []);
+  if (!boxes.some(f => f.path === SYNC_BOX)) { if (BLOCKED.length || BL_TS) await pushBlocked(id); return false; }
+  const remote = await withBox(id, SYNC_BOX, async b => {
+    const uids = await b.search({ subject: SYNC_SUBJ }, { uid: true }).catch(() => []);
+    if (!uids || !uids.length) return null;
+    const m = await b.fetchOne(String(Math.max(...uids)), { source: true }, { uid: true });
+    const t = m && m.source ? m.source.toString('utf8') : ''; const j = t.slice(t.indexOf('{"list"'));
+    try { return JSON.parse(j.slice(0, j.lastIndexOf('}') + 1)); } catch { return null; }
+  }).catch(() => null);
+  if (!remote || !Array.isArray(remote.list)) { if (BLOCKED.length || BL_TS) await pushBlocked(id); return false; }
+  if ((+remote.ts || 0) > BL_TS) { BLOCKED = remote.list.filter(x => typeof x === 'string'); saveBlocked(+remote.ts); onEvent('blocked', { blocked: BLOCKED.slice() }); return true; }
+  if ((+remote.ts || 0) < BL_TS) await pushBlocked(id);
+  return false;
+}
+const syncAll = () => Promise.allSettled(ACCOUNTS.map(a => pushBlocked(a.id)));
 const normEntry = e => { e = String(e || '').trim().toLowerCase().replace(/^<|>$/g, ''); if (/^@?[a-z0-9.-]+\.[a-z]{2,}$/.test(e) && !e.includes('@', 1)) return e.startsWith('@') ? e : (e.includes('@') ? e : '@' + e); return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e) ? e : null; };
-const matchIn = (addr, list) => { addr = String(addr || '').toLowerCase(); if (!addr.includes('@')) return false; return list.includes(addr) || list.includes('@' + addr.split('@').pop()); };
+// 03/12 : un domaine bloqué couvre aussi ses sous-domaines (@direct-assurance.fr bloque news@communications.direct-assurance.fr)
+const matchIn = (addr, list) => { addr = String(addr || '').toLowerCase().trim(); if (!addr.includes('@')) return false; if (list.includes(addr)) return true; const d = addr.split('@').pop(); return list.some(e => e.startsWith('@') && (d === e.slice(1) || d.endsWith('.' + e.slice(1)))); };
 const isBlocked = addr => matchIn(addr, BLOCKED);
 /** Déplace dans Indésirables les messages de la boîte de réception venant des expéditeurs indiqués */
 async function sweep(id, entries = BLOCKED) {
@@ -471,12 +508,12 @@ async function sweep(id, entries = BLOCKED) {
 }
 async function block(entry) {
   const e = normEntry(entry); if (!e) throw new Error('Adresse ou domaine invalide.');
-  if (!BLOCKED.includes(e)) { BLOCKED.push(e); BLOCKED.sort(); saveBlocked(); }
+  if (!BLOCKED.includes(e)) { BLOCKED.push(e); BLOCKED.sort(); saveBlocked(); syncAll(); }
   const res = await Promise.allSettled(ACCOUNTS.map(a => sweep(a.id, [e])));
   const moved = res.reduce((n, r) => n + (r.status === 'fulfilled' ? r.value : 0), 0);
   return { entry: e, blocked: BLOCKED.slice(), moved };
 }
-function unblock(entry) { const e = String(entry || '').toLowerCase(); BLOCKED = BLOCKED.filter(x => x !== e); saveBlocked(); return BLOCKED.slice(); }
+function unblock(entry) { const e = String(entry || '').toLowerCase(); BLOCKED = BLOCKED.filter(x => x !== e); saveBlocked(); syncAll(); return BLOCKED.slice(); }
 
 /* ---------------- Surveillance (IDLE) : nouveaux messages ---------------- */
 async function startWatch(a) {
@@ -507,7 +544,7 @@ async function startWatch(a) {
       await c.mailboxOpen('INBOX');
       w.retry = 0;
       // messages bloqués arrivés pendant que Hamama était fermé
-      if (BLOCKED.length && !w.swept) { w.swept = true; sweep(a.id).then(n => { if (n) onEvent('new-mail', { acc: a.id, items: [], blocked: n }); }).catch(() => {}); }
+      if (!w.swept) { w.swept = true; pullBlocked(a.id).catch(() => {}).then(() => BLOCKED.length ? sweep(a.id) : 0).then(n => { if (n) onEvent('new-mail', { acc: a.id, items: [], blocked: n }); }).catch(() => {}); }
     } catch { if (!w.stop) w.timer = setTimeout(run, Math.min(5 * 60000, 20000 * (++w.retry))); }
   };
   run();

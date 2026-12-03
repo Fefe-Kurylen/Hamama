@@ -84,7 +84,7 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   await page.fill('#pq', 'Hamama'); await page.waitForTimeout(1500); await page.screenshot({ path: path.join(D, '00-recherche.png') });
   check(await page.evaluate(() => document.querySelector('#pBot [data-p=compose]').getBoundingClientRect().right <= innerWidth), 'bouton Écrire visible pendant la recherche');
   await page.fill('#pq', ''); await page.evaluate(() => document.getElementById('pq').dispatchEvent(new Event('input'))); await page.waitForTimeout(1200);
-  await page.evaluate(() => document.getElementById('list').scrollTo(0, 0)); await page.waitForTimeout(500);
+  await page.evaluate(() => { document.activeElement && document.activeElement.blur(); document.getElementById('list').scrollTo(0, 0); }); await page.waitForTimeout(800);
   const esc = async () => { await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await page.waitForTimeout(300); };
   await shot('liste');
   await page.tap('#pTop [data-p=select]'); await page.locator('#list .it').nth(1).tap(); await shot('selection'); await page.tap('#pTop [data-p=select]').catch(() => {}); await esc();
@@ -98,7 +98,7 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
     await back();
   }
   await page.locator('#list .it', { hasText: 'Planning' }).first().tap(); await page.waitForTimeout(1000);
-  await page.tap('.vbot [data-v=sheet]'); await page.waitForTimeout(600); await shot('lecture-feuille'); await page.tap('.asheet .asb', { position: { x: 20, y: 20 } }); await page.waitForTimeout(500);
+  await page.tap('.vbot [data-v=sheet]'); await page.waitForTimeout(140); await shot('lecture-feuille-mi'); await page.waitForTimeout(600); await shot('lecture-feuille'); await page.tap('.asheet .asb', { position: { x: 20, y: 20 } }); await page.waitForTimeout(500);
   await page.tap('.vbot [data-v=move]'); await shot('deplacer'); await esc();
   await page.tap('.vbot [data-v=sheet]'); await page.waitForTimeout(500); await page.tap('.asheet [data-s=reply]'); await page.waitForTimeout(300); await page.waitForSelector('#composer'); await shot('reponse');
   await page.tap('.qmore').catch(() => {}); await shot('reponse-citation');
@@ -109,7 +109,7 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   await back(); await page.tap('#pBot [data-p=compose]'); await page.waitForSelector('#composer'); await page.tap('#composer [data-cc]').catch(() => {});
   await page.locator('[data-f=to] input').fill('sab'); await page.waitForTimeout(600); await shot('nouveau-autocompletion');
   await page.locator('[data-f=to] input').fill('test@exemple.fr'); await page.keyboard.press('Enter'); await page.tap('#cSubj'); await page.keyboard.type('Essai'); await page.tap('#ed'); await page.keyboard.type('Bonjour, voici un essai.'); await shot('nouveau-rempli');
-  await page.tap('#composer [data-c=close]'); await page.waitForTimeout(900);
+  await page.tap('#composer [data-c=close]'); await page.waitForTimeout(900); await shot('apres-fermeture');
   await page.tap('#pTop [data-p=back]'); await page.waitForTimeout(700); await shot('boites');
   await page.tap('.bxbtn'); await page.waitForTimeout(700);
   for (const t of ['look', 'list', 'read', 'write', 'accounts', 'blocked', 'notif', 'lang', 'about']){ await page.tap(`[data-tab=${t}]`).catch(() => {}); await shot('reglages-' + t); }

@@ -1,6 +1,6 @@
 {
   "appId": "fr.kurylen.hamama",
-  "appName": "Hamama Mail",
+  "appName": "Mail Hamama",
   "webDir": "www",
   "backgroundColor": "#262624",
   "android": { "allowMixedContent": false },

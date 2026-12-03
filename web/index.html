@@ -1232,6 +1232,12 @@ html:not(.mobile) #ltitle{font-size:26px!important;font-weight:700!important;let
 /* squelettes : pulsation d'opacité (carte graphique) au lieu d'un dégradé qui se repeint à chaque image */
 .mobile .skel{background:var(--panel2);animation:skp 1.3s ease-in-out infinite}
 @keyframes skp{50%{opacity:.45}}
+
+/* Téléphone (03/12) : menus et feuilles qui grandissent depuis le bouton (comme Mail d'Apple iOS 26), rédaction en feuille qui monte */
+.mobile:not(.tablet) .menu,.mobile:not(.tablet) .fpick{animation:none!important;will-change:transform;transition:box-shadow .3s}
+.mobile:not(.tablet) .menu.mgone,.mobile:not(.tablet) .fpick.mgone{box-shadow:0 0 0 100vmax rgba(0,0,0,0),0 10px 40px rgba(0,0,0,0)!important}
+.asheet.morph .asp{transform:none!important;transition:none!important;will-change:transform}
+.mobile:not(.tablet) #composer{animation:none!important}
 </style>
 </head>
 <body>
@@ -2043,7 +2049,32 @@ function promptBox(title, label, value = '', okLabel = 'OK'){
 }
 
 let menuEl = null;
-function closeMenu(){ if (menuEl){ menuEl.remove(); menuEl = null; document.removeEventListener('mousedown', menuOut, true); document.removeEventListener('pointerdown', menuOut, true); } }
+/* Téléphone (03/12, comme Mail d'Apple iOS 26) : les menus et feuilles GRANDISSENT depuis le bouton touché et s'y referment.
+   On retient la position du dernier bouton touché ; l'ouverture anime transform/opacity seulement (carte graphique). */
+const PHONE = MOBILE && !TABLET, MORPH = 'cubic-bezier(.2,1.08,.32,1)';
+let TAP = null;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('button,.ibtn,.pb,[data-p],[data-v],[data-q],.it');
+  const r = b ? b.getBoundingClientRect() : { left: e.clientX - 22, top: e.clientY - 22, width: 44, height: 44 };
+  TAP = { left: r.left, top: r.top, width: r.width, height: r.height, t: Date.now() };
+}, { capture: true, passive: true });
+function morphIn(el){
+  if (!PHONE || !el || !el.animate) return;
+  const s = el.getBoundingClientRect(); if (!s.width || !s.height) return;
+  const r = TAP && Date.now() - TAP.t < 1200 ? TAP : null;
+  const from = r ? `translate(${r.left - s.left}px,${r.top - s.top}px) scale(${Math.max(.06, r.width / s.width)},${Math.max(.04, r.height / s.height)})` : 'translate(0,28px) scale(.94)';
+  el._from = from; el.style.transformOrigin = '0 0';
+  el.animate([{ transform: from, opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: MORPH });
+  for (const c of el.children) c.animate([{ opacity: 0 }, { opacity: 0, offset: .28 }, { opacity: 1 }], { duration: 460, easing: 'ease-out' });
+}
+function morphOut(el, done){
+  if (!PHONE || !el || !el.animate || !el._from){ done && done(); return; }
+  el.style.pointerEvents = 'none';
+  for (const c of el.children) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
+  const a = el.animate([{ transform: 'none', opacity: 1 }, { transform: el._from, opacity: 0 }], { duration: 360, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  a.onfinish = a.oncancel = () => done && done();
+}
+function closeMenu(){ if (menuEl){ const el = menuEl; menuEl = null; document.removeEventListener('mousedown', menuOut, true); document.removeEventListener('pointerdown', menuOut, true); if (PHONE && el._from){ el.classList.add('mgone'); morphOut(el, () => el.remove()); } else el.remove(); } }
 const menuOut = e => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); };
 function popAt(el, x, y){
   document.body.appendChild(el);
@@ -2064,7 +2095,7 @@ function menu(items, x, y){
     b.onclick = () => { closeMenu(); it.fn && it.fn(); };
     el.appendChild(b);
   }
-  menuEl = el; popAt(el, x, y);
+  menuEl = el; popAt(el, x, y); morphIn(el);
   setTimeout(() => { document.addEventListener('mousedown', menuOut, true); document.addEventListener('pointerdown', menuOut, true); }, 0);
 }
 const menuBelow = (btn, items) => { const r = btn.getBoundingClientRect(); menu(items, r.left, r.bottom + 4); };
@@ -2578,7 +2609,7 @@ function pickFolder(keys, btn, x, y){
   const fl = (ST.folders[acc] || []).filter(f => f.path !== cur);
   el.innerHTML = `<input class="field" placeholder="Déplacer vers…" spellcheck="false"><div class="fpl">${fl.map(f => `<button class="fold" data-p="${esc(f.path)}" style="padding-left:${10 + f.depth * 14}px">${ic(ROLE_IC[f.role] || 'folder')}<span class="t"${f.role ? '' : ' data-notr'}>${esc(f.name)}</span></button>`).join('')}</div>`;
   if (btn){ const r = btn.getBoundingClientRect(); x = r.left; y = r.bottom + 4; }
-  menuEl = el; popAt(el, x || innerWidth / 2 - 140, y || 120);
+  menuEl = el; popAt(el, x || innerWidth / 2 - 140, y || 120); morphIn(el);
   const inp = el.querySelector('input');
   inp.oninput = () => { const q = inp.value.toLowerCase(); el.querySelectorAll('[data-p]').forEach(b => b.style.display = b.textContent.toLowerCase().includes(q) ? '' : 'none'); };
   inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') closeMenu(); if (e.key === 'Enter'){ const b = [...el.querySelectorAll('[data-p]')].find(b => b.style.display !== 'none'); b && b.click(); } };
@@ -3110,6 +3141,7 @@ async function openComposer(o = {}){
       <span class="st" id="cSt"></span>
       <button class="btn primary send" id="cSend" title="Envoyer (Ctrl Entrée)">${ic('send')}Envoyer</button></div>`;
   document.body.appendChild(el);
+  if (PHONE && el.animate) el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' });   // 03/12 : la rédaction monte comme une feuille (Mail d'Apple)
   const ed = $('#ed');
   ed.innerHTML = o.html != null ? o.html : `<p><br></p>${sigHTML(acc)}`;
   ['to', 'cc', 'bcc'].forEach(f => renderToks(f));
@@ -3342,7 +3374,8 @@ async function closeComposer(mode, silent){
   }
   if (mode === 'discard' && CMP.draftUid && CMP.draftBox){ const a = CMP.acc; N.mail.destroy(a, CMP.draftBox, [CMP.draftUid]).then(() => refreshFoldersSoon(a, 300)).catch(() => {}); }
   store.del('hamama-compose');
-  el.remove(); CMP = null;
+  if (PHONE && el.animate){ el.id = ''; el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
+  CMP = null;
   if (IS_CW && mode !== 'sent') N.composeWin.done();
 }
 
@@ -3829,8 +3862,8 @@ if (MOBILE && !TABLET){
       <div class="asl">${row('archive', 'archive', 'Archiver')}${row('star', 'star', i.flagged ? 'Ne plus suivre' : 'Suivre')}${row('unread', 'mail', 'Marquer comme non lu')}${row('move', 'folder-in', 'Déplacer vers…')}</div>
       <div class="asl">${row('junk', 'junk', 'Signaler comme indésirable')}${row('block', 'ban', 'Bloquer l’expéditeur', 1)}</div>
       <div class="asl">${row('imgs', 'image', 'Afficher les images')}${row('copy', 'copy', 'Copier l’adresse de l’expéditeur')}${row('src', 'code', 'Afficher la source')}</div></div>`;
-    document.body.append(ov); requestAnimationFrame(() => ov.classList.add('in'));
-    const shut = () => { ov.classList.remove('in'); setTimeout(() => ov.remove(), 380); };
+    document.body.append(ov); ov.classList.add('morph'); morphIn(ov.querySelector('.asp')); requestAnimationFrame(() => ov.classList.add('in'));
+    const shut = () => { ov.classList.remove('in'); ov.style.pointerEvents = 'none'; morphOut(ov.querySelector('.asp'), () => ov.remove()); };
     ov.addEventListener('click', e => { if (e.target.classList.contains('asb')) return shut(); const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; shut();
       setTimeout(() => {
         if (k === 'reply' || k === 'all' || k === 'fwd') return replyTo(key, k);
@@ -3951,6 +3984,7 @@ if (N && !IS_CW){
       else items.forEach(i => N.notify({ title: nameOf(i.from && i.from[0]) || T('Nouveau message'), body: i.subject || T('(sans objet)'), key: i.key }));
     }
   });
+  N.on('blocked', d => { if (d && Array.isArray(d.blocked)){ ST.blocked = d.blocked; if (typeof blockPaint === 'function' && blockPaint) blockPaint(); } });   // 03/12 : liste reçue d'un autre appareil
   N.on('mailto', url => { if (url === 'mailto:') openComposer(); else composeMailto(url); });
   N.on('open-key', async key => {
     const [acc] = key.split('|');

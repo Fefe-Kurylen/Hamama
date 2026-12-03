@@ -1232,6 +1232,12 @@ html:not(.mobile) #ltitle{font-size:26px!important;font-weight:700!important;let
 /* squelettes : pulsation d'opacité (carte graphique) au lieu d'un dégradé qui se repeint à chaque image */
 .mobile .skel{background:var(--panel2);animation:skp 1.3s ease-in-out infinite}
 @keyframes skp{50%{opacity:.45}}
+
+/* Téléphone (03/12) : menus et feuilles qui grandissent depuis le bouton (comme Mail d'Apple iOS 26), rédaction en feuille qui monte */
+.mobile:not(.tablet) .menu,.mobile:not(.tablet) .fpick{animation:none!important;will-change:transform;transition:box-shadow .3s}
+.mobile:not(.tablet) .menu.mgone,.mobile:not(.tablet) .fpick.mgone{box-shadow:0 0 0 100vmax rgba(0,0,0,0),0 10px 40px rgba(0,0,0,0)!important}
+.asheet.morph .asp{transform:none!important;transition:none!important;will-change:transform}
+.mobile:not(.tablet) #composer{animation:none!important}
 </style>
 </head>
 <body>
