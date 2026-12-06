@@ -52,6 +52,7 @@ const I18N = {
 "Indésirable":["Junk","No deseado","Junk","Indesiderato","Lixo","غير مرغوب"],
 "Signaler comme indésirable":["Report as junk","Marcar como no deseado","Als Junk melden","Segnala come indesiderato","Marcar como lixo","الإبلاغ كغير مرغوب"],
 "Ouvrir":["Open","Abrir","Öffnen","Apri","Abrir","فتح"],
+"Ouvrir (ou glisser vers le bureau)":["Open (or drag to the desktop)","Abrir (o arrastrar al escritorio)","Öffnen (oder auf den Desktop ziehen)","Apri (o trascina sul desktop)","Abrir (ou arrastar para o ambiente de trabalho)","فتح (أو اسحب إلى سطح المكتب)"],
 "Répondre":["Reply","Responder","Antworten","Rispondi","Responder","ردّ"],
 "Répondre (R)":["Reply (R)","Responder (R)","Antworten (R)","Rispondi (R)","Responder (R)","ردّ (R)"],
 "Répondre à tous":["Reply all","Responder a todos","Allen antworten","Rispondi a tutti","Responder a todos","الرد على الكل"],
@@ -1528,7 +1529,7 @@ function renderView(m){
     ${blocked ? `<div class="banner">${ic('shield')}<span>Images distantes bloquées pour protéger ta vie privée (pixels espions).</span><button data-img="once">Afficher</button><button data-img="always">Toujours pour cet expéditeur</button></div>` : ''}
     ${!m.loading && from.address && isBlockedAddr(from.address) ? `<div class="banner">${ic('ban')}<span>Cet expéditeur est bloqué : ses messages vont dans Indésirables.</span><button data-unblock>Débloquer</button></div>` : ''}
     ${m.unsubscribe && /^https?:/i.test(m.unsubscribe) ? `<div class="banner">${ic('ban')}<span>Lettre d’information</span><button data-unsub>Se désabonner</button></div>` : ''}
-    ${atts.length ? `<div class="atts">${atts.map(x => `<div class="att" data-att="${esc(x.key)}" title="Ouvrir"><div class="ai">${esc((x.filename.split('.').pop() || '').slice(0, 4))}</div><div class="an"><b data-notr>${esc(x.filename)}</b><small>${fmtSize(x.size)}</small></div><button class="ibtn" data-save="${esc(x.key)}" title="Enregistrer">${ic('download')}</button></div>`).join('')}${atts.length > 1 ? `<button class="btn ghost" data-saveall style="height:48px">${ic('download')}Tout enregistrer</button>` : ''}</div>` : ''}
+    ${atts.length ? `<div class="atts">${atts.map(x => `<div class="att" data-att="${esc(x.key)}" title="Ouvrir (ou glisser vers le bureau)" draggable="true"><div class="ai">${esc((x.filename.split('.').pop() || '').slice(0, 4))}</div><div class="an"><b data-notr>${esc(x.filename)}</b><small>${fmtSize(x.size)}</small></div><button class="ibtn" data-save="${esc(x.key)}" title="Enregistrer">${ic('download')}</button></div>`).join('')}${atts.length > 1 ? `<button class="btn ghost" data-saveall style="height:48px">${ic('download')}Tout enregistrer</button>` : ''}</div>` : ''}
     <div class="mbody">${m.loading ? `<div style="padding:22px">${'<div class="skel" style="height:14px;margin-bottom:10px"></div>'.repeat(5)}</div>` : '<iframe id="mframe" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" aria-label="Contenu du message"></iframe>'}</div>
     ${!m.loading && role !== 'sent' ? `<div class="qreply"><button data-v="reply">${ic('reply')}Répondre à ${esc(nameOf(from).split(' ')[0] || 'l’expéditeur')}…</button><button class="sm" data-v="fwd">${ic('forward')}Transférer</button></div>` : ''}
   </div></div>`; }
@@ -1575,6 +1576,12 @@ function renderView(m){
   });
   const ubk = V.querySelector('[data-unblock]'); if (ubk) ubk.onclick = () => unblockSender(ST.blocked.includes((from.address || '').toLowerCase()) ? from.address.toLowerCase() : '@' + (from.address || '').toLowerCase().split('@').pop());
   const un = V.querySelector('[data-unsub]'); if (un) un.onclick = () => { window.open(m.unsubscribe); };
+  V.querySelectorAll('[data-att]').forEach(d => {   // 06/12 : glisser une pièce jointe vers le bureau ou un dossier (Windows / Mac)
+    if (!N.att.drag || MOBILE) return;
+    const k = d.dataset.att, prep = () => { if (!d._prep) d._prep = N.att.prep(k).catch(() => {}); };
+    d.addEventListener('pointerenter', prep); d.addEventListener('pointerdown', prep);
+    d.addEventListener('dragstart', e => { e.preventDefault(); N.att.drag(k); });
+  });
   V.querySelectorAll('[data-att]').forEach(d => d.onclick = async e => {
     if (e.target.closest('[data-save]')) return;
     try { const r = await N.att.open(d.dataset.att); if (r && r.save) N.att.save([d.dataset.att]).catch(errToast); } catch (err) { errToast(err); }
@@ -1841,7 +1848,7 @@ async function openComposer(o = {}){
     <div class="cfoot"><button class="ibtn del" id="cDel" title="Supprimer le brouillon">${ic('trash')}</button>
       <span class="st" id="cSt"></span>
       <button class="btn primary send" id="cSend" title="Envoyer (Ctrl Entrée)">${ic('send')}Envoyer</button></div>`;
-  document.body.appendChild(el);
+  document.body.appendChild(el); document.documentElement.classList.add('composing');
   if (PHONE && el.animate) el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' });   // 03/12 : la rédaction monte comme une feuille (Mail d'Apple)
   const ed = $('#ed');
   ed.innerHTML = o.html != null ? o.html : `<p><br></p>${sigHTML(acc)}`;
@@ -2075,6 +2082,7 @@ async function closeComposer(mode, silent){
   }
   if (mode === 'discard' && CMP.draftUid && CMP.draftBox){ const a = CMP.acc; N.mail.destroy(a, CMP.draftBox, [CMP.draftUid]).then(() => refreshFoldersSoon(a, 300)).catch(() => {}); }
   store.del('hamama-compose');
+  document.documentElement.classList.remove('composing');
   if (PHONE && el.animate){ el.id = ''; el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
   CMP = null;
   if (IS_CW && mode !== 'sent') N.composeWin.done();
@@ -2608,19 +2616,19 @@ if (MOBILE && !TABLET){
     return { D, L, els, bx, dm: dimMax() };
   };
   const unstage = st => {
-    st.els.forEach(el => { el.classList.remove('navshow', 'navout', 'navdeep'); el.style.zIndex = ''; el.style.translate = ''; });
+    st.els.forEach(el => { el.classList.remove('navshow', 'navout', 'navdeep'); el.style.zIndex = ''; el.style.transform = ''; });
     dim.style.display = ''; dim.style.opacity = '';
     if (st.bx){ const sd = $('#side'); sd.style.transition = 'none'; R.classList.remove('bxkeep'); getComputedStyle(sd).transform; sd.style.transition = ''; }   // pas de tiroir qui glisse après coup
   };
   // p = 0 : écran du dessus en place ; p = 1 : écran du dessus sorti à droite (écran du dessous en place)
-  const pos = (st, p) => { const W = innerWidth; return { d: `${Math.round(p * W)}px 0`, l: `${Math.round(-(1 - p) * W * PAR)}px 0`, o: (1 - p) * st.dm }; };
-  const paint = (st, p) => { const k = pos(st, p); st.D.forEach(el => el.style.translate = k.d); st.L.forEach(el => el.style.translate = k.l); dim.style.opacity = k.o; };
+  const pos = (st, p) => { const W = innerWidth; return { d: `translate3d(${Math.round(p * W)}px,0,0)`, l: `translate3d(${Math.round(-(1 - p) * W * PAR)}px,0,0)`, o: (1 - p) * st.dm }; };
+  const paint = (st, p) => { const k = pos(st, p); st.D.forEach(el => el.style.transform = k.d); st.L.forEach(el => el.style.transform = k.l); dim.style.opacity = k.o; };
   let cur = null, skip = false, waiters = [];
   const finish = () => { if (!cur) return; const c = cur; cur = null; c.anims.forEach(a => a.cancel()); c.end(); const w = waiters; waiters = []; w.forEach(f => f()); };
   const run = (st, p0, p1, dur, ease, done) => {
     const a = [], k0 = pos(st, p0), k1 = pos(st, p1), o = { duration: dur, easing: ease, fill: 'both' };
-    st.D.forEach(el => a.push(el.animate([{ translate: k0.d }, { translate: k1.d }], o)));
-    st.L.forEach(el => a.push(el.animate([{ translate: k0.l }, { translate: k1.l }], o)));
+    st.D.forEach(el => a.push(el.animate([{ transform: k0.d }, { transform: k1.d }], o)));
+    st.L.forEach(el => a.push(el.animate([{ transform: k0.l }, { transform: k1.l }], o)));
     a.push(dim.animate([{ opacity: k0.o }, { opacity: k1.o }], o));
     const c = cur = { anims: a, end: () => { if (done) done(); unstage(st); } };
     a[0].finished.then(() => { if (cur === c) finish(); }, () => {});

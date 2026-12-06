@@ -150,7 +150,7 @@ main{position:absolute;top:calc(var(--hh) + var(--sat));left:0;right:0;bottom:0;
 .av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:600;font-size:13.5px;color:#fff;position:relative;letter-spacing:-.02em}
 [data-density=compact] .av{width:28px;height:28px;font-size:11.5px}
 .it .av .ck{position:absolute;inset:0;border-radius:50%;background:var(--panel);border:2px solid var(--line2);display:none;place-items:center;color:var(--accent)}
-.it:hover .av .ck,.it.sel .av .ck,.selmode .it .av .ck{display:grid}
+.it .av:hover .ck,.it.sel .av .ck,.selmode .it .av .ck{display:grid}
 .it.sel .av .ck{background:var(--accent);border-color:var(--accent);color:#fff}
 .it .av .ck svg{width:15px;height:15px;opacity:0}
 .it.sel .av .ck svg{opacity:1}
@@ -609,7 +609,7 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 .mobile .tabs.v button{flex:none}
 .mobile .themes,.mobile .fonts{grid-template-columns:repeat(2,1fr)}
 .mobile #toasts{bottom:calc(22px + var(--sab))}
-.mobile:has(#composer) #toasts{bottom:calc(76px + var(--sab))}
+.mobile.composing #toasts{bottom:calc(76px + var(--sab))}
 .mobile .etools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .mobile .etools>*{flex:none}
 .mobile .menu{min-width:240px}
@@ -660,7 +660,7 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 .noacc .hmid #compose{display:none!important}
 
 /* ===== Téléphone : liste des boîtes en plein écran + barre du haut à la taille de la recherche (21/11) ===== */
-:is(.mobile,.narrow):is(.boxes,.bxkeep) #side{transform:none!important;top:calc(var(--hh) + var(--sat));left:0;right:0;width:auto;box-shadow:none;border-right:0;padding-top:0;z-index:30;transition:none}
+:is(.mobile,.narrow):is(.boxes,.bxkeep) #side{transform:none;top:calc(var(--hh) + var(--sat));left:0;right:0;width:auto;box-shadow:none;border-right:0;padding-top:0;z-index:30;transition:none}
 :is(.mobile,.narrow):is(.boxes,.bxkeep) #listCol,:is(.mobile,.narrow):is(.boxes,.bxkeep) #viewCol{display:none!important}
 :is(.mobile,.narrow):is(.boxes,.bxkeep) #sideBtn{display:none}
 :is(.mobile,.narrow):is(.boxes,.bxkeep) #drawerBack{display:none!important}
@@ -1116,7 +1116,7 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .mobile:not(.tablet) .tg{font-size:11.5px!important;padding:3px 8px!important;border-radius:7px!important}
 /* barre flottante du bas */
 .mobile:not(.tablet) #pBot{display:flex;position:fixed;left:12px;right:12px;bottom:calc(var(--sab) + 8px);z-index:40;align-items:center;gap:10px}
-.mobile.reading #pBot,.mobile:has(#composer:not(.hidden)) #pBot,.mobile:has(#composer:not(.hidden)) #pTop{display:none}
+.mobile.reading #pBot,.mobile.composing #pBot,.mobile.composing #pTop{display:none}
 #pBot .psr{flex:1 1 0;min-width:0;height:48px;border-radius:24px;display:flex;align-items:center;gap:8px;padding:0 14px;background:color-mix(in srgb,var(--text) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--text) 10%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.28);color:var(--muted)}
 #pBot .psr svg{width:20px;height:20px;flex:none}
 #pBot .psr input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:17px}
@@ -1176,8 +1176,7 @@ html:not(.mobile) .card.set .tabs.v button.on{background:var(--accent);color:#ff
 .unp{display:inline-block;font-size:.88em;font-weight:700;color:#fff;background:var(--accent);padding:2px 9px;border-radius:99px;margin-right:8px;vertical-align:1px}
 /* Visibilité (30/11) : traits et bords plus marqués, textes secondaires plus lisibles, sur tous les thèmes */
 body{--line:color-mix(in srgb,var(--text) 15%,var(--bg));--line2:color-mix(in srgb,var(--text) 24%,var(--bg));--muted:color-mix(in srgb,var(--text) 76%,var(--bg))}
-html:not(.mobile) body::after{content:"";position:fixed;inset:0;border:1px solid color-mix(in srgb,var(--text) 30%,var(--bg));pointer-events:none;z-index:2147483000}
-html.cwin body::after{border:2px solid color-mix(in srgb,var(--accent) 70%,var(--bg))}
+/* 06/12 : plus de cadre dessiné en CSS (carré, par-dessus le bord arrondi natif de Windows 11 : « moche ») */
 html:not(.mobile):not(.narrow):not(.cwin) #composer{border-width:2px!important}
 :is(.menu,.fpick,.modal>.card){border-color:var(--line2)!important}
 /* Fenêtre de rédaction (30/11) : bien distincte de la fenêtre principale */
@@ -1238,6 +1237,10 @@ html:not(.mobile) #ltitle{font-size:26px!important;font-weight:700!important;let
 .mobile:not(.tablet) .menu.mgone,.mobile:not(.tablet) .fpick.mgone{box-shadow:0 0 0 100vmax rgba(0,0,0,0),0 10px 40px rgba(0,0,0,0)!important}
 .asheet.morph .asp{transform:none!important;transition:none!important;will-change:transform}
 .mobile:not(.tablet) #composer{animation:none!important}
+
+/* Téléphone (06/12) : écrans gardés prêts sur la carte graphique (pas de calcul de couche au début d'une glissade) */
+.mobile:not(.tablet) #side,.mobile:not(.tablet) #listCol,.mobile:not(.tablet) #viewCol,.mobile:not(.tablet) #pTop,.mobile:not(.tablet) #pBot{will-change:transform;backface-visibility:hidden}
+.mobile:not(.tablet) #navdim{will-change:opacity}
 </style>
 </head>
 <body>
@@ -1351,6 +1354,7 @@ const I18N = {
 "Indésirable":["Junk","No deseado","Junk","Indesiderato","Lixo","غير مرغوب"],
 "Signaler comme indésirable":["Report as junk","Marcar como no deseado","Als Junk melden","Segnala come indesiderato","Marcar como lixo","الإبلاغ كغير مرغوب"],
 "Ouvrir":["Open","Abrir","Öffnen","Apri","Abrir","فتح"],
+"Ouvrir (ou glisser vers le bureau)":["Open (or drag to the desktop)","Abrir (o arrastrar al escritorio)","Öffnen (oder auf den Desktop ziehen)","Apri (o trascina sul desktop)","Abrir (ou arrastar para o ambiente de trabalho)","فتح (أو اسحب إلى سطح المكتب)"],
 "Répondre":["Reply","Responder","Antworten","Rispondi","Responder","ردّ"],
 "Répondre (R)":["Reply (R)","Responder (R)","Antworten (R)","Rispondi (R)","Responder (R)","ردّ (R)"],
 "Répondre à tous":["Reply all","Responder a todos","Allen antworten","Rispondi a tutti","Responder a todos","الرد على الكل"],
@@ -2827,7 +2831,7 @@ function renderView(m){
     ${blocked ? `<div class="banner">${ic('shield')}<span>Images distantes bloquées pour protéger ta vie privée (pixels espions).</span><button data-img="once">Afficher</button><button data-img="always">Toujours pour cet expéditeur</button></div>` : ''}
     ${!m.loading && from.address && isBlockedAddr(from.address) ? `<div class="banner">${ic('ban')}<span>Cet expéditeur est bloqué : ses messages vont dans Indésirables.</span><button data-unblock>Débloquer</button></div>` : ''}
     ${m.unsubscribe && /^https?:/i.test(m.unsubscribe) ? `<div class="banner">${ic('ban')}<span>Lettre d’information</span><button data-unsub>Se désabonner</button></div>` : ''}
-    ${atts.length ? `<div class="atts">${atts.map(x => `<div class="att" data-att="${esc(x.key)}" title="Ouvrir"><div class="ai">${esc((x.filename.split('.').pop() || '').slice(0, 4))}</div><div class="an"><b data-notr>${esc(x.filename)}</b><small>${fmtSize(x.size)}</small></div><button class="ibtn" data-save="${esc(x.key)}" title="Enregistrer">${ic('download')}</button></div>`).join('')}${atts.length > 1 ? `<button class="btn ghost" data-saveall style="height:48px">${ic('download')}Tout enregistrer</button>` : ''}</div>` : ''}
+    ${atts.length ? `<div class="atts">${atts.map(x => `<div class="att" data-att="${esc(x.key)}" title="Ouvrir (ou glisser vers le bureau)" draggable="true"><div class="ai">${esc((x.filename.split('.').pop() || '').slice(0, 4))}</div><div class="an"><b data-notr>${esc(x.filename)}</b><small>${fmtSize(x.size)}</small></div><button class="ibtn" data-save="${esc(x.key)}" title="Enregistrer">${ic('download')}</button></div>`).join('')}${atts.length > 1 ? `<button class="btn ghost" data-saveall style="height:48px">${ic('download')}Tout enregistrer</button>` : ''}</div>` : ''}
     <div class="mbody">${m.loading ? `<div style="padding:22px">${'<div class="skel" style="height:14px;margin-bottom:10px"></div>'.repeat(5)}</div>` : '<iframe id="mframe" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" aria-label="Contenu du message"></iframe>'}</div>
     ${!m.loading && role !== 'sent' ? `<div class="qreply"><button data-v="reply">${ic('reply')}Répondre à ${esc(nameOf(from).split(' ')[0] || 'l’expéditeur')}…</button><button class="sm" data-v="fwd">${ic('forward')}Transférer</button></div>` : ''}
   </div></div>`; }
@@ -2874,6 +2878,12 @@ function renderView(m){
   });
   const ubk = V.querySelector('[data-unblock]'); if (ubk) ubk.onclick = () => unblockSender(ST.blocked.includes((from.address || '').toLowerCase()) ? from.address.toLowerCase() : '@' + (from.address || '').toLowerCase().split('@').pop());
   const un = V.querySelector('[data-unsub]'); if (un) un.onclick = () => { window.open(m.unsubscribe); };
+  V.querySelectorAll('[data-att]').forEach(d => {   // 06/12 : glisser une pièce jointe vers le bureau ou un dossier (Windows / Mac)
+    if (!N.att.drag || MOBILE) return;
+    const k = d.dataset.att, prep = () => { if (!d._prep) d._prep = N.att.prep(k).catch(() => {}); };
+    d.addEventListener('pointerenter', prep); d.addEventListener('pointerdown', prep);
+    d.addEventListener('dragstart', e => { e.preventDefault(); N.att.drag(k); });
+  });
   V.querySelectorAll('[data-att]').forEach(d => d.onclick = async e => {
     if (e.target.closest('[data-save]')) return;
     try { const r = await N.att.open(d.dataset.att); if (r && r.save) N.att.save([d.dataset.att]).catch(errToast); } catch (err) { errToast(err); }
@@ -3140,7 +3150,7 @@ async function openComposer(o = {}){
     <div class="cfoot"><button class="ibtn del" id="cDel" title="Supprimer le brouillon">${ic('trash')}</button>
       <span class="st" id="cSt"></span>
       <button class="btn primary send" id="cSend" title="Envoyer (Ctrl Entrée)">${ic('send')}Envoyer</button></div>`;
-  document.body.appendChild(el);
+  document.body.appendChild(el); document.documentElement.classList.add('composing');
   if (PHONE && el.animate) el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' });   // 03/12 : la rédaction monte comme une feuille (Mail d'Apple)
   const ed = $('#ed');
   ed.innerHTML = o.html != null ? o.html : `<p><br></p>${sigHTML(acc)}`;
@@ -3374,6 +3384,7 @@ async function closeComposer(mode, silent){
   }
   if (mode === 'discard' && CMP.draftUid && CMP.draftBox){ const a = CMP.acc; N.mail.destroy(a, CMP.draftBox, [CMP.draftUid]).then(() => refreshFoldersSoon(a, 300)).catch(() => {}); }
   store.del('hamama-compose');
+  document.documentElement.classList.remove('composing');
   if (PHONE && el.animate){ el.id = ''; el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
   CMP = null;
   if (IS_CW && mode !== 'sent') N.composeWin.done();
@@ -3907,19 +3918,19 @@ if (MOBILE && !TABLET){
     return { D, L, els, bx, dm: dimMax() };
   };
   const unstage = st => {
-    st.els.forEach(el => { el.classList.remove('navshow', 'navout', 'navdeep'); el.style.zIndex = ''; el.style.translate = ''; });
+    st.els.forEach(el => { el.classList.remove('navshow', 'navout', 'navdeep'); el.style.zIndex = ''; el.style.transform = ''; });
     dim.style.display = ''; dim.style.opacity = '';
     if (st.bx){ const sd = $('#side'); sd.style.transition = 'none'; R.classList.remove('bxkeep'); getComputedStyle(sd).transform; sd.style.transition = ''; }   // pas de tiroir qui glisse après coup
   };
   // p = 0 : écran du dessus en place ; p = 1 : écran du dessus sorti à droite (écran du dessous en place)
-  const pos = (st, p) => { const W = innerWidth; return { d: `${Math.round(p * W)}px 0`, l: `${Math.round(-(1 - p) * W * PAR)}px 0`, o: (1 - p) * st.dm }; };
-  const paint = (st, p) => { const k = pos(st, p); st.D.forEach(el => el.style.translate = k.d); st.L.forEach(el => el.style.translate = k.l); dim.style.opacity = k.o; };
+  const pos = (st, p) => { const W = innerWidth; return { d: `translate3d(${Math.round(p * W)}px,0,0)`, l: `translate3d(${Math.round(-(1 - p) * W * PAR)}px,0,0)`, o: (1 - p) * st.dm }; };
+  const paint = (st, p) => { const k = pos(st, p); st.D.forEach(el => el.style.transform = k.d); st.L.forEach(el => el.style.transform = k.l); dim.style.opacity = k.o; };
   let cur = null, skip = false, waiters = [];
   const finish = () => { if (!cur) return; const c = cur; cur = null; c.anims.forEach(a => a.cancel()); c.end(); const w = waiters; waiters = []; w.forEach(f => f()); };
   const run = (st, p0, p1, dur, ease, done) => {
     const a = [], k0 = pos(st, p0), k1 = pos(st, p1), o = { duration: dur, easing: ease, fill: 'both' };
-    st.D.forEach(el => a.push(el.animate([{ translate: k0.d }, { translate: k1.d }], o)));
-    st.L.forEach(el => a.push(el.animate([{ translate: k0.l }, { translate: k1.l }], o)));
+    st.D.forEach(el => a.push(el.animate([{ transform: k0.d }, { transform: k1.d }], o)));
+    st.L.forEach(el => a.push(el.animate([{ transform: k0.l }, { transform: k1.l }], o)));
     a.push(dim.animate([{ opacity: k0.o }, { opacity: k1.o }], o));
     const c = cur = { anims: a, end: () => { if (done) done(); unstage(st); } };
     a[0].finished.then(() => { if (cur === c) finish(); }, () => {});

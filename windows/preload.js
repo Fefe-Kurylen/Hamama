@@ -7,7 +7,7 @@ contextBridge.exposeInMainWorld('native', {
     get: I('mail:get'), source: I('mail:source'), flags: I('mail:flags'), move: I('mail:move'), role: I('mail:role'), destroy: I('mail:destroy'),
     empty: I('mail:empty'), allRead: I('mail:allread'), mkdir: I('mail:mkdir'), rename: I('mail:rename'), rmdir: I('mail:rmdir'), send: I('mail:send'), draft: I('mail:draft')
   },
-  att: { save: I('att:save'), open: I('att:open') },
+  att: { save: I('att:save'), open: I('att:open'), prep: I('att:prep'), drag: key => ipcRenderer.send('att:drag', key) },
   block: { list: I('block:list'), add: I('block:add'), remove: I('block:remove') },
   pickFiles: I('file:pick'),
   prefs: I('prefs'),

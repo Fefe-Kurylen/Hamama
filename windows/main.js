@@ -237,6 +237,24 @@ H('att:save', async keys => {
   }
   return r.filePaths[0];
 });
+/* 06/12 : glisser une pièce jointe de Hamama vers le bureau / l'Explorateur (copie temporaire puis glisser natif de Windows) */
+const DRAGDIR = path.join(os.tmpdir(), 'hamama-glisser'); const dragFiles = new Map(); let dragIco = null;
+function prepDrag(key) {
+  const f0 = dragFiles.get(key); if (f0 && fs.existsSync(f0)) return f0;
+  const a = mail.attachment(key); if (!a) return null;
+  const d = path.join(DRAGDIR, String(Date.now()) + Math.random().toString(36).slice(2, 6)); fs.mkdirSync(d, { recursive: true });
+  const f = path.join(d, (a.filename || 'piece-jointe').replace(/[\\/:*?"<>|]/g, '_'));
+  fs.writeFileSync(f, a.content); dragFiles.set(key, f); return f;
+}
+H('att:prep', async key => !!prepDrag(key));
+ipcMain.on('att:drag', (e, key) => {
+  try {
+    const f = prepDrag(key); if (!f) return;
+    if (!dragIco) dragIco = nativeImage.createFromPath(path.join(__dirname, 'app', 'icon.png')).resize({ width: 40, height: 40 });
+    e.sender.startDrag({ file: f, icon: dragIco });
+  } catch {}
+});
+app.on('will-quit', () => { try { fs.rmSync(DRAGDIR, { recursive: true, force: true }); } catch {} });
 const RISKY = /\.(exe|bat|cmd|com|scr|pif|vbs|vbe|js|jse|wsf|wsh|ps1|msi|msp|hta|cpl|jar|lnk|reg|iso|img|vhd)$/i;
 H('att:open', async key => {
   const a = mail.attachment(key); if (!a) throw new Error('Pièce jointe expirée : rouvre le message.');
