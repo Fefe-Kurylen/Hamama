@@ -1,0 +1,7 @@
+{
+  "version": "1.0.2",
+  "nouveautes": {
+    "fr-FR": "• Transitions plus fluides entre les écrans\n• Les menus s'ouvrent depuis le bouton touché, comme dans Mail\n• La rédaction s'ouvre comme une feuille\n• Expéditeurs bloqués : sous-domaines bloqués aussi, et liste partagée entre vos appareils\n• Nouveau nom sous l'icône : Mail Hamama",
+    "en-US": "• Smoother transitions between screens\n• Menus open from the button you tap\n• The composer opens as a sheet\n• Blocked senders: subdomains blocked too, list shared across your devices\n• New home-screen name: Mail Hamama"
+  }
+}

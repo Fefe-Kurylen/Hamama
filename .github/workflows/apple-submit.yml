@@ -1,0 +1,19 @@
+# Envoi d'une version iPhone à l'examen d'Apple par l'API App Store Connect (sans passer par le site).
+# Se lance quand store/apple/soumission.json change. Félix décide de chaque envoi.
+name: Apple - envoi à l'examen
+on:
+  push:
+    branches: [main]
+    paths: ['store/apple/soumission.json']
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography
+      - name: Envoi à l'examen
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 store/apple/soumettre.py
