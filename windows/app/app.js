@@ -754,7 +754,7 @@ function promptBox(title, label, value = '', okLabel = 'OK'){
 let menuEl = null;
 /* Téléphone (03/12, comme Mail d'Apple iOS 26) : les menus et feuilles GRANDISSENT depuis le bouton touché et s'y referment.
    On retient la position du dernier bouton touché ; l'ouverture anime transform/opacity seulement (carte graphique). */
-const PHONE = MOBILE && !TABLET, MORPH = 'cubic-bezier(.2,1.08,.32,1)';
+const PHONE = MOBILE && !TABLET, MORPH = 'cubic-bezier(.25,.85,.25,1)', GLIDE = 'cubic-bezier(.3,.12,.18,1)';   // 21/12 : plus de rebond, départ en douceur
 let TAP = null;
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest('button,.ibtn,.pb,[data-p],[data-v],[data-q],.it');
@@ -767,14 +767,14 @@ function morphIn(el){
   const r = TAP && Date.now() - TAP.t < 1200 ? TAP : null;
   const from = r ? `translate(${r.left - s.left}px,${r.top - s.top}px) scale(${Math.max(.06, r.width / s.width)},${Math.max(.04, r.height / s.height)})` : 'translate(0,28px) scale(.94)';
   el._from = from; el.style.transformOrigin = '0 0';
-  el.animate([{ transform: from, opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: MORPH });
-  for (const c of el.children) c.animate([{ opacity: 0 }, { opacity: 0, offset: .28 }, { opacity: 1 }], { duration: 460, easing: 'ease-out' });
+  el.animate([{ transform: from, opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 680, easing: MORPH });
+  for (const c of el.children) c.animate([{ opacity: 0 }, { opacity: 0, offset: .28 }, { opacity: 1 }], { duration: 560, easing: 'ease-out' });
 }
 function morphOut(el, done){
   if (!PHONE || !el || !el.animate || !el._from){ done && done(); return; }
   el.style.pointerEvents = 'none';
-  for (const c of el.children) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
-  const a = el.animate([{ transform: 'none', opacity: 1 }, { transform: el._from, opacity: 0 }], { duration: 360, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  for (const c of el.children) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+  const a = el.animate([{ transform: 'none', opacity: 1 }, { transform: el._from, opacity: 0 }], { duration: 460, easing: GLIDE, fill: 'forwards' });
   a.onfinish = a.oncancel = () => done && done();
 }
 function closeMenu(){ if (menuEl){ const el = menuEl; menuEl = null; document.removeEventListener('mousedown', menuOut, true); document.removeEventListener('pointerdown', menuOut, true); if (PHONE && el._from){ el.classList.add('mgone'); morphOut(el, () => el.remove()); } else el.remove(); } }
@@ -1142,8 +1142,8 @@ function flipList(fn){
   fn();
   for (const el of L.querySelectorAll('.it,.grp')){ const r = el.getBoundingClientRect(); if (r.bottom < box.top) continue; if (r.top > box.bottom) break;
     const o = old.get(id(el)), dy = o == null ? 0 : o - r.top;
-    if (o == null) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
-    else if (Math.abs(dy) > 1) el.animate([{ transform: `translate3d(0,${dy}px,0)` }, { transform: 'translate3d(0,0,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }); }
+    if (o == null) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+    else if (Math.abs(dy) > 1) el.animate([{ transform: `translate3d(0,${dy}px,0)` }, { transform: 'translate3d(0,0,0)' }], { duration: 560, easing: GLIDE }); }
 }
 function updateItemEl(i){ const el = $(`#list .it[data-k="${CSS.escape(i.key)}"]`); if (el) el.outerHTML = itemHTML(i); }
 
@@ -1202,14 +1202,14 @@ function doSwipe(a, key){
      Ressort doux (0,42 s), rien n'est déplacé dans le DOM pendant le geste (iOS ne perd plus le doigt). */
   let st = null, lp = null, raf = 0, open = null;
   const L = $('#list'), BW = 66;
-  const EASE = 'cubic-bezier(.22,.9,.28,1)';
+  const EASE = 'cubic-bezier(.26,.78,.22,1)';
   const btnsR = i => { const main = SET.swipeL === 'none' || SET.swipeL === 'move' ? 'trash' : SET.swipeL;
     return [['more', '#8e8e93', 'dots', 'Options'], ['move', '#4a8fe0', 'folder-in', 'Déplacer'], [main, swipeInfo(main, i).c, swipeInfo(main, i).ic, swipeInfo(main, i).l]]; };
   const btnsL = i => { const r = SET.swipeR === 'none' ? 'move' : SET.swipeR, rd = i && !i.seen;
     return [[rd ? 'read' : 'unread', 'var(--accent)', rd ? 'mail-open' : 'mail', rd ? 'Lu' : 'Non lu'], ...(r === 'read' || r === 'unread' ? [] : [[r, swipeInfo(r, i).c, swipeInfo(r, i).ic, swipeInfo(r, i).l]])]; };
   const html = arr => arr.map(([a, c, icn, l]) => `<button data-sa="${a}"><i style="background:${c}">${ic(icn)}</i><span>${T(l)}</span></button>`).join('');
   const close = (o = open, now) => { if (!o) return; const { it, bg } = o; if (open === o) open = null;
-    it.style.transition = now ? '' : `transform .42s ${EASE}`; it.style.transform = 'translate3d(0,0,0)';
+    it.style.transition = now ? '' : `transform .52s ${EASE}`; it.style.transform = 'translate3d(0,0,0)';
     setTimeout(() => { bg.remove(); it.style.transition = ''; it.style.transform = ''; it.classList.remove('swiping'); }, now ? 0 : 430); };
   const layer = it => { const i = itemOf(it.dataset.k), bg = document.createElement('div'); bg.className = 'swipelayer';
     bg.style.cssText = `top:${it.offsetTop}px;left:${it.offsetLeft}px;width:${it.offsetWidth}px;height:${it.offsetHeight}px`;
@@ -1247,7 +1247,7 @@ function doSwipe(a, key){
     if (s0.dead || !s0.on) return;
     L.style.overflowY = '';
     const { it, bg } = s0, key = it.dataset.k, W = it.offsetWidth, dx = s0.dx, i = itemOf(key);
-    it.style.transition = `transform .42s ${EASE}`;
+    it.style.transition = `transform .52s ${EASE}`;
     if (Math.abs(dx) > W * .55){   // balayage complet : action directe
       const a = dx < 0 ? btnsR(i)[2][0] : btnsL(i)[btnsL(i).length - 1][0];
       if (a === 'trash' || a === 'archive' || a === 'junk'){ it.style.transform = `translate3d(${dx < 0 ? -W : W}px,0,0)`; setTimeout(() => { bg.remove(); it.style.transform = ''; it.style.transition = ''; it.classList.remove('swiping'); act(a, [key]); }, 260); }
@@ -1256,7 +1256,7 @@ function doSwipe(a, key){
     }
     const w = (dx < 0 ? s0.nr : s0.nl) * BW + 10;
     if (Math.abs(dx) > w * .45){ const off = dx < 0 ? -w : w; it.style.transform = `translate3d(${off}px,0,0)`; open = { it, bg, off };
-      const side = bg.querySelector(dx < 0 ? '.sl.r' : '.sl.l'); side.querySelectorAll('i').forEach(b => { b.style.transition = `transform .42s ${EASE}`; b.style.transform = 'scale(1)'; }); bg.classList.add('open'); }
+      const side = bg.querySelector(dx < 0 ? '.sl.r' : '.sl.l'); side.querySelectorAll('i').forEach(b => { b.style.transition = `transform .52s ${EASE}`; b.style.transform = 'scale(1)'; }); bg.classList.add('open'); }
     else close({ it, bg });
   };
   L.addEventListener('touchend', end); L.addEventListener('touchcancel', end);
@@ -1851,7 +1851,7 @@ async function openComposer(o = {}){
       <span class="st" id="cSt"></span>
       <button class="btn primary send" id="cSend" title="Envoyer (Ctrl Entrée)">${ic('send')}Envoyer</button></div>`;
   document.body.appendChild(el); document.documentElement.classList.add('composing');
-  if (PHONE && el.animate) el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' });   // 03/12 : la rédaction monte comme une feuille (Mail d'Apple)
+  if (PHONE && el.animate) el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 640, easing: GLIDE });   // 03/12 : la rédaction monte comme une feuille (Mail d'Apple)
   const ed = $('#ed');
   ed.innerHTML = o.html != null ? o.html : `<p><br></p>${sigHTML(acc)}`;
   ['to', 'cc', 'bcc'].forEach(f => renderToks(f));
@@ -2094,7 +2094,7 @@ async function closeComposer(mode, silent){
   if (mode === 'discard' && CMP.draftUid && CMP.draftBox){ const a = CMP.acc; N.mail.destroy(a, CMP.draftBox, [CMP.draftUid]).then(() => refreshFoldersSoon(a, 300)).catch(() => {}); }
   store.del('hamama-compose');
   document.documentElement.classList.remove('composing');
-  if (PHONE && el.animate){ el.classList.add('closing'); el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
+  if (PHONE && el.animate){ el.classList.add('closing'); el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 520, easing: GLIDE, fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
   CMP = null;
   if (IS_CW && mode !== 'sent') N.composeWin.done();
 }
@@ -2516,7 +2516,7 @@ if (MOBILE){
     const w = document.createElement('div'); w.className = 'ptr'; w.innerHTML = '<i></i>';
     box.parentElement.insertBefore(w, box);
     let y0 = null, d = 0, busy = false, x0 = 0, raf = 0, h = 0;
-    const put = (y, anim) => { box.style.transition = w.style.transition = anim ? `transform .42s ${'cubic-bezier(.22,.9,.28,1)'}, opacity .3s` : 'none';
+    const put = (y, anim) => { box.style.transition = w.style.transition = anim ? `transform .52s ${'cubic-bezier(.22,.9,.28,1)'}, opacity .38s` : 'none';
       box.style.transform = y ? `translate3d(0,${y}px,0)` : ''; w.style.top = box.offsetTop + 'px'; w.style.opacity = Math.min(1, y / 50); w.style.transform = `translate3d(0,${y / 2 - 28}px,0)`; };
     box.addEventListener('touchstart', e => { if (busy || box.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; }, { passive: true });
     box.addEventListener('touchmove', e => {
@@ -2607,7 +2607,7 @@ if (MOBILE && !TABLET){
      l'écran du dessus glisse (ombre à gauche), celui du dessous se décale de 30 % et s'assombrit, comme UINavigationController.
      Seule la propriété `translate` est animée (Web Animations → carte graphique sur iPhone) ; aucun dessin pendant le mouvement.
      Retour en glissant depuis le bord gauche : l'écran suit le doigt, puis termine selon la distance ET la vitesse du geste. */
-  const EASE = 'cubic-bezier(.32,.72,0,1)', DUR = 500, PAR = .3;
+  const EASE = GLIDE, DUR = 640, PAR = .3;   // 21/12 : plus lent, départ doux (l'ancienne courbe iOS faisait 70 % du trajet d'un coup)
   const dim = document.createElement('div'); dim.id = 'navdim'; $('#app').append(dim);
   const SCR = { side: () => [$('#side')], list: () => [$('#listCol'), top, bot], view: () => [$('#viewCol')] };
   const DEPTH = { side: 0, list: 1, view: 2 };
@@ -2636,11 +2636,12 @@ if (MOBILE && !TABLET){
   const paint = (st, p) => { const k = pos(st, p); st.D.forEach(el => el.style.transform = k.d); st.L.forEach(el => el.style.transform = k.l); dim.style.opacity = k.o; };
   let cur = null, skip = false, waiters = [];
   const finish = () => { if (!cur) return; const c = cur; cur = null; c.anims.forEach(a => a.cancel()); c.end(); const w = waiters; waiters = []; w.forEach(f => f()); };
-  const run = (st, p0, p1, dur, ease, done) => {
+  const run = (st, p0, p1, dur, ease, done, wait) => {
     const a = [], k0 = pos(st, p0), k1 = pos(st, p1), o = { duration: dur, easing: ease, fill: 'both' };
     st.D.forEach(el => a.push(el.animate([{ transform: k0.d }, { transform: k1.d }], o)));
     st.L.forEach(el => a.push(el.animate([{ transform: k0.l }, { transform: k1.l }], o)));
     a.push(dim.animate([{ opacity: k0.o }, { opacity: k1.o }], o));
+    if (wait){ a.forEach(x => x.pause()); requestAnimationFrame(() => requestAnimationFrame(() => a.forEach(x => { if (x.playState === 'paused') x.play(); }))); }   // écrans posés et peints avant le départ : pas d'image sautée
     const c = cur = { anims: a, end: () => { if (done) done(); unstage(st); } };
     a[0].finished.then(() => { if (cur === c) finish(); }, () => {});
   };
@@ -2651,7 +2652,7 @@ if (MOBILE && !TABLET){
     if (skip){ skip = false; measure(s); return; }
     finish(); if (drag) abortDrag();
     const st = stage(from, s), push = DEPTH[s] > DEPTH[from];
-    run(st, push ? 1 : 0, push ? 0 : 1, DUR, EASE, () => measure(s));
+    run(st, push ? 1 : 0, push ? 0 : 1, DUR, EASE, () => measure(s), true);
   }).observe(R, { attributes: true, attributeFilter: ['class'] });
   setTimeout(() => measure(stateOf()), 500); addEventListener('resize', () => measure(stateOf()));
 
@@ -2663,8 +2664,8 @@ if (MOBILE && !TABLET){
     if (g.sc) g.sc.style.overflow = g.ov; if (g.raf) cancelAnimationFrame(g.raf);
     const W = innerWidth, now = performance.now(), pts = g.pts.filter(q => now - q[1] < 100), v = pts.length > 1 ? (pts[pts.length - 1][0] - pts[0][0]) / Math.max(1, pts[pts.length - 1][1] - pts[0][1]) : 0;   // vitesse en px/ms
     const go = !cancel && (v > .45 || (g.p > .45 && v > -.2)), p1 = go ? 1 : 0;
-    const dur = Math.round(Math.max(180, Math.min(420, Math.abs(p1 - g.p) * W / Math.max(Math.abs(v), .9))));
-    run(g.st, g.p, p1, dur, 'cubic-bezier(.2,.75,.25,1)', () => { if (go){ skip = true; if (g.s === 'view') viewAction('back'); else setBoxes(true); } else measure(g.s); });
+    const dur = Math.round(Math.max(280, Math.min(560, Math.abs(p1 - g.p) * W / Math.max(Math.abs(v), .9))));
+    run(g.st, g.p, p1, dur, 'cubic-bezier(.22,.7,.2,1)', () => { if (go){ skip = true; if (g.s === 'view') viewAction('back'); else setBoxes(true); } else measure(g.s); });
   };
   edgeFeed = (type, x, y) => {
     if (type === 0){ drag = null; if (cur || x > EDGE) return; const s = stateOf(); if (s === 'side' || $('.asheet') || $('.menu') || $('#composer:not(.hidden)') || $('.modal')) return;

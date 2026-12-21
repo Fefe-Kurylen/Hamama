@@ -7,7 +7,7 @@
 <title>Hamama</title>
 <link rel="stylesheet" href="fonts.css">
 <style>
-:root{--soft:cubic-bezier(.22,.9,.28,1)}
+:root{--soft:cubic-bezier(.28,.72,.22,1)}
 /* 01/12 : animations adoucies partout — durées ×1,7 (0,22 à 0,48 s), courbe douce --soft, plus de rebond sec */
 button,a,.it,.fold,.pb,.tg,.ibtn,.chip,[role=button]{transition-timing-function:var(--soft)}
 
@@ -566,7 +566,7 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 
 /* ================= Téléphone (iPhone / Android) et petites fenêtres ================= */
 #drawerBack{display:none}
-:is(.mobile,.narrow) #side{display:flex!important;position:fixed;top:0;bottom:0;left:0;width:min(84vw,320px);z-index:55;transform:translateX(-104%);transition:transform .37s cubic-bezier(.2,.8,.3,1);padding-top:var(--sat);padding-bottom:var(--sab);box-shadow:0 0 40px rgba(0,0,0,.35);border-right:1px solid var(--line)}
+:is(.mobile,.narrow) #side{display:flex!important;position:fixed;top:0;bottom:0;left:0;width:min(84vw,320px);z-index:55;transform:translateX(-104%);transition:transform .5s cubic-bezier(.28,.72,.22,1);padding-top:var(--sat);padding-bottom:var(--sab);box-shadow:0 0 40px rgba(0,0,0,.35);border-right:1px solid var(--line)}
 [dir=rtl]:is(.mobile,.narrow) #side{left:auto;right:0;transform:translateX(104%)}
 :is(.mobile,.narrow).drawer #side{transform:none}
 :is(.mobile,.narrow).drawer #drawerBack{display:block;position:fixed;inset:0;z-index:54;background:rgba(0,0,0,.4);animation:fd .26s}
