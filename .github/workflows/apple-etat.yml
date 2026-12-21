@@ -1,0 +1,18 @@
+# Lecture seule de l'état Apple (versions + soumissions) : se lance quand store/apple/etat.py change.
+name: Apple - état
+on:
+  push:
+    branches: [main]
+    paths: ['store/apple/etat.py', '.github/workflows/apple-etat.yml']
+jobs:
+  etat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography
+      - name: État
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 store/apple/etat.py
