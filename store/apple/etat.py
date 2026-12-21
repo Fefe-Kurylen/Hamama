@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lecture seule : état des versions App Store et des soumissions d'Hamama (aucune modification). Relancé le 21/12 15 h."""
+"""Lecture seule : état des versions App Store et des soumissions d'Hamama (aucune modification). Relancé le 21/12 15 h 30."""
 import json, os, time, urllib.request, jwt
 APP = '6836498110'
 KID, ISS, P8 = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID'], os.environ['ASC_KEY_P8']
