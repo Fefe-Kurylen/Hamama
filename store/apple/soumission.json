@@ -1,7 +1,7 @@
 {
   "version": "1.0.3",
   "nouveautes": {
-    "fr-FR": "• Écran de rédaction façon Mail : boutons Fermer et Envoyer ronds, champs mieux alignés\n• L'en-tête de la rédaction ne passe plus sous l'heure quand le clavier est ouvert\n• Barre de mise en forme juste au-dessus du clavier\n• Choix « Enregistrer » ou « Supprimer le brouillon » en fermant\n• Corrections d'affichage",
-    "en-US": "• Mail-style composer: round Close and Send buttons, better aligned fields\n• The composer header no longer slides under the status bar when the keyboard is open\n• Formatting bar right above the keyboard\n• Save or Delete draft when closing\n• Display fixes"
+    "fr-FR": "• Écran de rédaction façon Mail : boutons Fermer et Envoyer ronds, champs mieux alignés\n• L'en-tête de la rédaction ne passe plus sous l'heure quand le clavier est ouvert\n• Barre de mise en forme juste au-dessus du clavier\n• Choix « Enregistrer » ou « Supprimer le brouillon » en fermant\n• Nouvelle icône : grande enveloppe blanche sur fond orange\n• Corrections d'affichage",
+    "en-US": "• Mail-style composer: round Close and Send buttons, better aligned fields\n• The composer header no longer slides under the status bar when the keyboard is open\n• Formatting bar right above the keyboard\n• Save or Delete draft when closing\n• New icon: large white envelope on an orange background\n• Display fixes"
   }
 }

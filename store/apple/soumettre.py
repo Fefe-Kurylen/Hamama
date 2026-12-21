@@ -24,7 +24,13 @@ def api(method, path, body=None):
     except urllib.error.HTTPError as e:
         print('ERREUR', method, path, e.code, e.read().decode()[:1500]); raise
 
-# 1. build
+# 1. build — attendre (jusqu'à 40 min) que le dernier build envoyé ait fini d'être traité par Apple
+for _ in range(80):
+    last = api('GET', f'/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={VER}&sort=-uploadedDate&limit=1')['data']
+    st = last[0]['attributes']['processingState'] if last else 'VALID'
+    print('dernier build', last[0]['attributes']['version'] if last else '-', st)
+    if st != 'PROCESSING': break
+    time.sleep(30)
 b = api('GET', f'/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={VER}&filter[processingState]=VALID&filter[expired]=false&sort=-uploadedDate&limit=1')
 if not b['data']: sys.exit(f'Aucun build valide pour la version {VER}')
 build = b['data'][0]; print('build', build['attributes']['version'])
