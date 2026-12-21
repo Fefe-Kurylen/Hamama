@@ -4,7 +4,7 @@ name: Apple - envoi à l'examen
 on:
   push:
     branches: [main]
-    paths: ['store/apple/soumission.json']
+    paths: ['store/apple/soumission.json', 'store/apple/soumettre.py']
 jobs:
   submit:
     runs-on: ubuntu-latest

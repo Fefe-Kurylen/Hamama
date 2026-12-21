@@ -40,10 +40,13 @@ for rs in api('GET', f'/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=
     if rs['attributes'].get('state') in ('WAITING_FOR_REVIEW', 'UNRESOLVED_ISSUES'):
         api('PATCH', f"/v1/reviewSubmissions/{rs['id']}", {'data': {'type': 'reviewSubmissions', 'id': rs['id'], 'attributes': {'canceled': True}}}); print('ancienne soumission retirée', rs['id'])
         for _ in range(30):
-            st = api('GET', f"/v1/reviewSubmissions/{rs['id']}")['data']['attributes']['state']
+            try: st = api('GET', f"/v1/reviewSubmissions/{rs['id']}")['data']['attributes']['state']
+            except urllib.error.HTTPError as e:
+                if e.code == 404: st = 'CANCELED'; break
+                raise
             if st not in ('CANCELING', 'WAITING_FOR_REVIEW'): break
             time.sleep(10)
-        print('état', st)
+        print('état', st); time.sleep(5)
 
 # 2. version App Store
 vs = api('GET', f'/v1/apps/{APP}/appStoreVersions?filter[versionString]={VER}&filter[platform]=IOS')['data']
