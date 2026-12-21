@@ -43,11 +43,15 @@ jobs:
           if [ -f ../keystore.properties ]; then T=assembleRelease; D=release; else T=assembleDebug; D=debug; fi
           ./gradlew $T --no-daemon
           mkdir -p ../build && cp app/build/outputs/apk/$D/*.apk "../build/Hamama-Android-$HAMAMA_VERSION.apk"
+          # paquet Google Play (.aab), seulement quand la clé de signature est là
+          if [ "$D" = release ]; then ./gradlew bundleRelease --no-daemon && cp app/build/outputs/bundle/release/*.aab "../build/Hamama-GooglePlay-$HAMAMA_VERSION.aab"; fi
           ls -la ../build
       - uses: actions/upload-artifact@v4
         with:
           name: hamama-android
-          path: mobile/build/*.apk
+          path: |
+            mobile/build/*.apk
+            mobile/build/*.aab
 
   ios:
     runs-on: macos-15
