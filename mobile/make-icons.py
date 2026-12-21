@@ -4,18 +4,7 @@ import os, re, glob, subprocess, io
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__))
 SVG = open(os.path.join(H, '..', 'windows', 'build', 'icon.svg'), encoding='utf-8').read()
-# Téléphone (01/12) : plus visible et plus contrastée SANS être plus lumineuse —
-# fond orange plus profond, reflet clair atténué, facettes ombrées de la colombe plus marquées, colombe un peu plus grande
-for a, b in [('#e86a26"/><stop offset=".55" stop-color="#c94a12"/><stop offset="1" stop-color="#a1320a"',
-              '#cf5418"/><stop offset=".55" stop-color="#a5370b"/><stop offset="1" stop-color="#762006"'),
-             ('stop-color="#f08a4a" stop-opacity=".55"', 'stop-color="#f08a4a" stop-opacity=".16"'),
-             ('scale(1.24)', 'scale(1.32)'),
-             ('fill="#f0c9ad"', 'fill="#dc9a70"'), ('fill="#fbe7d9"', 'fill="#f5d9c5"'),
-             ('fill="#f3d3bd"', 'fill="#e0a882"'), ('fill="#eba57a"', 'fill="#d27843"'),
-             ('fill="#f6dccb"', 'fill="#e8b996"'), ('fill="#e5844a"/>\n  <!-- aile', 'fill="#e5844a"/>\n  <!-- aile'),
-             ('<stop offset="0" stop-color="#f2a56d"/><stop offset="1" stop-color="#e5844a"/>', '<stop offset="0" stop-color="#ec9152"/><stop offset="1" stop-color="#cf6428"/>')]:
-    assert a in SVG, a
-    SVG = SVG.replace(a, b)
+# 21/12 : nouvelle icône (enveloppe + colombe discrète) — même dessin que Windows, plus de retouches propres au téléphone
 BG = '#262624'  # fond Graphite de l'appli
 
 def render(svg, size):
@@ -25,7 +14,7 @@ def render(svg, size):
 RECT = re.compile(r'<rect x="\d+" y="\d+" width="\d+" height="\d+" rx="\d+" fill="([^"]+)"/>')
 full = RECT.sub(lambda m: f'<rect width="1024" height="1024" fill="{m.group(1)}"/>', SVG)       # carré plein (iOS, fond adaptatif)
 bgonly = re.sub(r'</defs>.*</svg>', lambda m: '</defs>' + ''.join(f'<rect width="1024" height="1024" fill="{f}"/>' for f in RECT.findall(SVG)) + '</svg>', SVG, flags=re.S)
-fg = RECT.sub('', SVG).replace('</defs>', '</defs><g transform="translate(512 512) scale(.72) translate(-512 -512)">').replace('</svg>', '</g></svg>')
+fg = RECT.sub('', SVG).replace('</defs>', '</defs><g transform="translate(512 512) scale(.62) translate(-512 -512)">').replace('</svg>', '</g></svg>')
 rounded = SVG
 
 # ---- Android ----
@@ -46,7 +35,7 @@ open(os.path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher.xml'), 'w').write(
 open(os.path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher_round.xml'), 'w').write(
     open(os.path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher.xml')).read())
 open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w').write(
-    f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#C94A12</color>\n</resources>\n')
+    f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#E46C26</color>\n</resources>\n')
 
 def splash(w, h):
     im = Image.new('RGBA', (w, h), BG)
@@ -63,10 +52,10 @@ render(full, 1024).convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'A
 DARKBG = ('<defs><linearGradient id="dk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34332f"/><stop offset="1" stop-color="#161615"/></linearGradient>'
           '<radialGradient id="gl" cx=".55" cy=".52" r=".55"><stop offset="0" stop-color="#e86a26" stop-opacity=".3"/><stop offset="1" stop-color="#e86a26" stop-opacity="0"/></radialGradient>')
 dark = RECT.sub('', SVG).replace('<defs>', DARKBG, 1).replace('</defs>', '</defs><rect width="1024" height="1024" fill="url(#dk)"/><rect width="1024" height="1024" fill="url(#gl)"/>', 1)
-dark = dark.replace('fill="#5a1a02" opacity=".5"', 'fill="#000" opacity=".55"')
+dark = dark.replace('fill="#7a2a04" opacity=".32"', 'fill="#000" opacity=".55"')
 render(dark, 1024).convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'AppIcon-dark.png'))
 # Icône « teintée » (iOS 18+) : colombe en niveaux de gris sur fond noir, iOS applique la couleur choisie
-tint = RECT.sub('', SVG).replace('</defs>', '</defs><rect width="1024" height="1024" fill="#000"/>', 1).replace('fill="#5a1a02" opacity=".5"', 'fill="#000" opacity="0"')
+tint = RECT.sub('', SVG).replace('</defs>', '</defs><rect width="1024" height="1024" fill="#000"/>', 1).replace('fill="#7a2a04" opacity=".32"', 'fill="#000" opacity="0"')
 render(tint, 1024).convert('L').convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'AppIcon-tinted.png'))
 import json
 json.dump({'images': [

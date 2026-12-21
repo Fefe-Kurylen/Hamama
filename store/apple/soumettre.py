@@ -29,6 +29,16 @@ b = api('GET', f'/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]=
 if not b['data']: sys.exit(f'Aucun build valide pour la version {VER}')
 build = b['data'][0]; print('build', build['attributes']['version'])
 
+# 1 bis. si une soumission est déjà en attente d'examen (build précédent de la même version), on la retire pour mettre le nouveau build
+for rs in api('GET', f'/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW,READY_FOR_REVIEW,UNRESOLVED_ISSUES')['data']:
+    if rs['attributes'].get('state') in ('WAITING_FOR_REVIEW', 'UNRESOLVED_ISSUES'):
+        api('PATCH', f"/v1/reviewSubmissions/{rs['id']}", {'data': {'type': 'reviewSubmissions', 'id': rs['id'], 'attributes': {'canceled': True}}}); print('ancienne soumission retirée', rs['id'])
+        for _ in range(30):
+            st = api('GET', f"/v1/reviewSubmissions/{rs['id']}")['data']['attributes']['state']
+            if st not in ('CANCELING', 'WAITING_FOR_REVIEW'): break
+            time.sleep(10)
+        print('état', st)
+
 # 2. version App Store
 vs = api('GET', f'/v1/apps/{APP}/appStoreVersions?filter[versionString]={VER}&filter[platform]=IOS')['data']
 if vs:
