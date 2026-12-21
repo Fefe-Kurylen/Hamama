@@ -787,7 +787,6 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
 .mobile #composer.phone{inset:auto 0 auto 0;top:0;height:100%;padding-top:0;padding-bottom:0;display:flex;flex-direction:column}
 .mobile #composer.phone .chead{padding:calc(6px + var(--sat)) 10px 8px;gap:4px;--ib:46px;--is:24px;border-bottom:1px solid var(--line)}
-.mobile #composer.phone.kb .chead{padding-top:8px}
 .mobile #composer.phone .chead b{flex:1;text-align:center;font-size:17px;font-weight:700;order:1}
 .mobile #composer.phone .chead [data-c=close]{order:0}
 .mobile #composer.phone .chead #cDel{order:2;color:var(--muted)}
@@ -1241,6 +1240,35 @@ html:not(.mobile) #ltitle{font-size:26px!important;font-weight:700!important;let
 /* Téléphone (06/12) : écrans gardés prêts sur la carte graphique (pas de calcul de couche au début d'une glissade) */
 .mobile:not(.tablet) #side,.mobile:not(.tablet) #listCol,.mobile:not(.tablet) #viewCol,.mobile:not(.tablet) #pTop,.mobile:not(.tablet) #pBot{will-change:transform;backface-visibility:hidden}
 .mobile:not(.tablet) #navdim{will-change:opacity}
+
+/* Téléphone (21/12) : rédaction façon Mail d'Apple — l'en-tête reste sous l'heure même clavier ouvert,
+   ronds Fermer / Envoyer, champs « À : » « Objet : » alignés, barre de mise en forme au-dessus du clavier */
+.mobile #composer.phone{background:var(--bg)}
+.mobile #composer.phone .chead{padding:calc(8px + var(--sat)) 12px 10px!important;border-bottom:0;gap:8px}
+.mobile #composer.phone .chead [data-c=close]{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,var(--bg));--is:20px;flex:none}
+.mobile #composer.phone .chead #cSend{width:40px;height:40px;padding:0;border-radius:50%;justify-content:center;--is:22px;flex:none}
+.mobile #composer.phone .chead #cSend svg{stroke-width:2.6}
+.mobile #composer.phone .chead b{font-size:17px;font-weight:650}
+.mobile #composer.phone .chead #cDel{display:none}
+.mobile #composer.phone .cf{min-height:46px;align-items:center;border-bottom:1px solid var(--line2);margin-left:16px;padding:6px 14px 6px 0!important;gap:6px}
+.mobile #composer.phone .cf label{color:var(--muted);font-size:16px;font-weight:400;min-width:0;width:auto;flex:none}
+.mobile #composer.phone .cf label::after{content:" :"}
+.mobile #composer.phone .cf .toks{align-items:center;min-height:32px}
+.mobile #composer.phone .cf .ccb{align-self:center;font-size:15px}
+.mobile #composer.phone #cSubj{font-size:16px;font-weight:500}
+.mobile #composer.phone #ed{padding:14px 16px!important;min-height:30vh}
+.mobile #composer.phone .etools{order:9;flex:none;border-top:1px solid var(--line2);border-bottom:0;background:var(--bg);padding:4px 8px calc(4px + var(--sab,0px))!important;gap:2px;--ib:40px;--is:21px}
+.mobile #composer.phone.kb .etools{padding-bottom:4px!important}
+.mobile #composer.phone .etools .attb span{display:none}
+.mobile #composer.phone .etools .attb{border:0;background:none;padding:0 8px;height:40px}
+.mobile #composer.phone .etools .sep{display:none}
+.mobile #composer.phone .cf .toks{flex:1;min-width:0;flex-wrap:wrap;gap:6px;padding:2px 0}
+.mobile #composer.phone .cf .toks input{flex:1 1 24px;min-width:24px;width:auto!important;height:32px}
+.mobile #composer.phone .cf:has(.toks){align-items:flex-start}
+.mobile #composer.phone .cf:has(.toks) label,.mobile #composer.phone .cf:has(.toks) .ccb{line-height:32px;padding-top:2px}
+.mobile #composer.phone .etools [data-e=strikeThrough],.mobile #composer.phone .etools label.ibtn,.mobile #composer.phone .etools [data-e=removeFormat],.mobile #composer.phone .etools [data-e=sig]{display:none}
+.mobile #composer.phone .etools{justify-content:space-between}
+.mobile #composer.phone #ed{min-height:16vh}
 </style>
 </head>
 <body>
@@ -1532,6 +1560,7 @@ const I18N = {
 "Joindre":["Attach","Adjuntar","Anhängen","Allega","Anexar","إرفاق"],
 "Joindre des fichiers":["Attach files","Adjuntar archivos","Dateien anhängen","Allega file","Anexar ficheiros","إرفاق ملفات"],
 "Supprimer le brouillon":["Discard draft","Descartar borrador","Entwurf verwerfen","Elimina bozza","Eliminar rascunho","حذف المسودة"],
+"Enregistrer le brouillon":["Save draft","Guardar borrador","Entwurf speichern","Salva bozza","Guardar rascunho","حفظ المسودة"],
 "Supprimer ce brouillon ?":["Discard this draft?","¿Descartar este borrador?","Diesen Entwurf verwerfen?","Eliminare questa bozza?","Eliminar este rascunho?","حذف هذه المسودة؟"],
 "Le message en cours sera perdu.":["The current message will be lost.","El mensaje en curso se perderá.","Die aktuelle Nachricht geht verloren.","Il messaggio in corso andrà perso.","A mensagem em curso será perdida.","ستفقد الرسالة الحالية."],
 "Retirer":["Remove","Quitar","Entfernen","Rimuovi","Remover","إزالة"],
@@ -1874,7 +1903,7 @@ if (LANG !== 'fr'){
 
 /* ================= Icônes (trait fin, style Pyramid) ================= */
 const ICON = {
-  up:'<path d="m6 15 6-6 6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+  up:'<path d="m6 15 6-6 6 6"/>', sendup:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>', down:'<path d="m6 9 6 6 6-6"/>',
   compose:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 8 16l1.2-4z"/>',
   plane:'<path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -3119,6 +3148,7 @@ async function openComposer(o = {}){
   const acc = o.acc || (ST.view && ST.view.acc) || (ST.open && ST.open.split('|')[0]) || ST.accounts[0].id;
   CMP = { kind: o.kind || (o.draftUid ? 'draft' : o.inReplyTo ? 'reply' : 'new'), acc, to: o.to || [], cc: o.cc || [], bcc: o.bcc || [], atts: o.atts || [], inReplyTo: o.inReplyTo || '', references: o.references || [], replyRef: o.replyRef || null, draftUid: o.draftUid || null, draftBox: o.draftBox || null, dirty: false };
   const showCc = CMP.cc.length || CMP.bcc.length;
+  document.querySelectorAll('#composer.closing').forEach(x => x.remove());
   const el = document.createElement('div'); el.id = 'composer';
   if (SET.compWin === 'max') el.classList.add('max');
   el.innerHTML = `
@@ -3213,7 +3243,16 @@ async function openComposer(o = {}){
   // téléphone (comme Mail d'Apple) : Fermer à gauche, Envoyer en haut à droite, citation repliée, fenêtre calée sur la zone visible au-dessus du clavier
   if (isSmall()){
     const hd = el.querySelector('.chead'), x = hd.querySelector('[data-c=close]');
-    hd.prepend(x); hd.append($('#cDel'), $('#cSend')); el.classList.add('phone');
+    hd.prepend(x); hd.append($('#cSend')); el.classList.add('phone');
+    // 21/12 : façon Mail d'Apple — rond Fermer à gauche, titre au centre, rond Envoyer (flèche) à droite ;
+    // Supprimer passe dans le menu de Fermer ; la barre de mise en forme descend juste au-dessus du clavier
+    $('#cSend').innerHTML = ic('sendup'); $('#cSend').setAttribute('aria-label', 'Envoyer');
+    x.onclick = () => {
+      if (!CMP || !CMP.dirty) return closeComposer('discard');
+      const r = x.getBoundingClientRect();
+      menu([{ ic: 'draft', label: 'Enregistrer le brouillon', fn: () => closeComposer('save') }, '-', { ic: 'trash', label: 'Supprimer le brouillon', red: true, fn: () => closeComposer('discard') }], r.left, r.bottom + 6);
+    };
+    el.append(el.querySelector('.etools'));
     if (CMP.kind === 'new') $('#cTitle').textContent = 'Nouveau';
     if (ed.querySelector(':scope > blockquote[type=cite]')){
       ed.classList.add('qfold');
@@ -3385,7 +3424,7 @@ async function closeComposer(mode, silent){
   if (mode === 'discard' && CMP.draftUid && CMP.draftBox){ const a = CMP.acc; N.mail.destroy(a, CMP.draftBox, [CMP.draftUid]).then(() => refreshFoldersSoon(a, 300)).catch(() => {}); }
   store.del('hamama-compose');
   document.documentElement.classList.remove('composing');
-  if (PHONE && el.animate){ el.id = ''; el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
+  if (PHONE && el.animate){ el.classList.add('closing'); el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
   CMP = null;
   if (IS_CW && mode !== 'sent') N.composeWin.done();
 }

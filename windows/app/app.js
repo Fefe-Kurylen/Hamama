@@ -230,6 +230,7 @@ const I18N = {
 "Joindre":["Attach","Adjuntar","Anhängen","Allega","Anexar","إرفاق"],
 "Joindre des fichiers":["Attach files","Adjuntar archivos","Dateien anhängen","Allega file","Anexar ficheiros","إرفاق ملفات"],
 "Supprimer le brouillon":["Discard draft","Descartar borrador","Entwurf verwerfen","Elimina bozza","Eliminar rascunho","حذف المسودة"],
+"Enregistrer le brouillon":["Save draft","Guardar borrador","Entwurf speichern","Salva bozza","Guardar rascunho","حفظ المسودة"],
 "Supprimer ce brouillon ?":["Discard this draft?","¿Descartar este borrador?","Diesen Entwurf verwerfen?","Eliminare questa bozza?","Eliminar este rascunho?","حذف هذه المسودة؟"],
 "Le message en cours sera perdu.":["The current message will be lost.","El mensaje en curso se perderá.","Die aktuelle Nachricht geht verloren.","Il messaggio in corso andrà perso.","A mensagem em curso será perdida.","ستفقد الرسالة الحالية."],
 "Retirer":["Remove","Quitar","Entfernen","Rimuovi","Remover","إزالة"],
@@ -572,7 +573,7 @@ if (LANG !== 'fr'){
 
 /* ================= Icônes (trait fin, style Pyramid) ================= */
 const ICON = {
-  up:'<path d="m6 15 6-6 6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+  up:'<path d="m6 15 6-6 6 6"/>', sendup:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>', down:'<path d="m6 9 6 6 6-6"/>',
   compose:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 8 16l1.2-4z"/>',
   plane:'<path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -1817,6 +1818,7 @@ async function openComposer(o = {}){
   const acc = o.acc || (ST.view && ST.view.acc) || (ST.open && ST.open.split('|')[0]) || ST.accounts[0].id;
   CMP = { kind: o.kind || (o.draftUid ? 'draft' : o.inReplyTo ? 'reply' : 'new'), acc, to: o.to || [], cc: o.cc || [], bcc: o.bcc || [], atts: o.atts || [], inReplyTo: o.inReplyTo || '', references: o.references || [], replyRef: o.replyRef || null, draftUid: o.draftUid || null, draftBox: o.draftBox || null, dirty: false };
   const showCc = CMP.cc.length || CMP.bcc.length;
+  document.querySelectorAll('#composer.closing').forEach(x => x.remove());
   const el = document.createElement('div'); el.id = 'composer';
   if (SET.compWin === 'max') el.classList.add('max');
   el.innerHTML = `
@@ -1911,7 +1913,16 @@ async function openComposer(o = {}){
   // téléphone (comme Mail d'Apple) : Fermer à gauche, Envoyer en haut à droite, citation repliée, fenêtre calée sur la zone visible au-dessus du clavier
   if (isSmall()){
     const hd = el.querySelector('.chead'), x = hd.querySelector('[data-c=close]');
-    hd.prepend(x); hd.append($('#cDel'), $('#cSend')); el.classList.add('phone');
+    hd.prepend(x); hd.append($('#cSend')); el.classList.add('phone');
+    // 21/12 : façon Mail d'Apple — rond Fermer à gauche, titre au centre, rond Envoyer (flèche) à droite ;
+    // Supprimer passe dans le menu de Fermer ; la barre de mise en forme descend juste au-dessus du clavier
+    $('#cSend').innerHTML = ic('sendup'); $('#cSend').setAttribute('aria-label', 'Envoyer');
+    x.onclick = () => {
+      if (!CMP || !CMP.dirty) return closeComposer('discard');
+      const r = x.getBoundingClientRect();
+      menu([{ ic: 'draft', label: 'Enregistrer le brouillon', fn: () => closeComposer('save') }, '-', { ic: 'trash', label: 'Supprimer le brouillon', red: true, fn: () => closeComposer('discard') }], r.left, r.bottom + 6);
+    };
+    el.append(el.querySelector('.etools'));
     if (CMP.kind === 'new') $('#cTitle').textContent = 'Nouveau';
     if (ed.querySelector(':scope > blockquote[type=cite]')){
       ed.classList.add('qfold');
@@ -2083,7 +2094,7 @@ async function closeComposer(mode, silent){
   if (mode === 'discard' && CMP.draftUid && CMP.draftBox){ const a = CMP.acc; N.mail.destroy(a, CMP.draftBox, [CMP.draftUid]).then(() => refreshFoldersSoon(a, 300)).catch(() => {}); }
   store.del('hamama-compose');
   document.documentElement.classList.remove('composing');
-  if (PHONE && el.animate){ el.id = ''; el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
+  if (PHONE && el.animate){ el.classList.add('closing'); el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
   CMP = null;
   if (IS_CW && mode !== 'sent') N.composeWin.done();
 }

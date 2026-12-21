@@ -109,7 +109,7 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   await back(); await page.tap('#pBot [data-p=compose]'); await page.waitForSelector('#composer'); await page.tap('#composer [data-cc]').catch(() => {});
   await page.locator('[data-f=to] input').fill('sab'); await page.waitForTimeout(600); await shot('nouveau-autocompletion');
   await page.locator('[data-f=to] input').fill('test@exemple.fr'); await page.keyboard.press('Enter'); await page.tap('#cSubj'); await page.keyboard.type('Essai'); await page.tap('#ed'); await page.keyboard.type('Bonjour, voici un essai.'); await shot('nouveau-rempli');
-  await page.tap('#composer [data-c=close]'); await page.waitForTimeout(900); await shot('apres-fermeture');
+  await page.tap('#composer [data-c=close]'); await page.waitForTimeout(700); await shot('fermer-menu'); await page.tap('.menu button:has-text("Enregistrer le brouillon")'); await page.waitForTimeout(900); await shot('apres-fermeture');
   await page.tap('#pTop [data-p=back]'); await page.waitForTimeout(700); await shot('boites');
   await page.tap('.bxbtn'); await page.waitForTimeout(700);
   for (const t of ['look', 'list', 'read', 'write', 'accounts', 'blocked', 'notif', 'lang', 'about']){ await page.tap(`[data-tab=${t}]`).catch(() => {}); await shot('reglages-' + t); }

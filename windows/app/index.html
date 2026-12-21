@@ -787,7 +787,6 @@ html[data-unreadb=off] .it.unread .fr,html[data-unreadb=off] .it.unread .sb .s,h
 html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
 .mobile #composer.phone{inset:auto 0 auto 0;top:0;height:100%;padding-top:0;padding-bottom:0;display:flex;flex-direction:column}
 .mobile #composer.phone .chead{padding:calc(6px + var(--sat)) 10px 8px;gap:4px;--ib:46px;--is:24px;border-bottom:1px solid var(--line)}
-.mobile #composer.phone.kb .chead{padding-top:8px}
 .mobile #composer.phone .chead b{flex:1;text-align:center;font-size:17px;font-weight:700;order:1}
 .mobile #composer.phone .chead [data-c=close]{order:0}
 .mobile #composer.phone .chead #cDel{order:2;color:var(--muted)}
@@ -1241,6 +1240,35 @@ html:not(.mobile) #ltitle{font-size:26px!important;font-weight:700!important;let
 /* Téléphone (06/12) : écrans gardés prêts sur la carte graphique (pas de calcul de couche au début d'une glissade) */
 .mobile:not(.tablet) #side,.mobile:not(.tablet) #listCol,.mobile:not(.tablet) #viewCol,.mobile:not(.tablet) #pTop,.mobile:not(.tablet) #pBot{will-change:transform;backface-visibility:hidden}
 .mobile:not(.tablet) #navdim{will-change:opacity}
+
+/* Téléphone (21/12) : rédaction façon Mail d'Apple — l'en-tête reste sous l'heure même clavier ouvert,
+   ronds Fermer / Envoyer, champs « À : » « Objet : » alignés, barre de mise en forme au-dessus du clavier */
+.mobile #composer.phone{background:var(--bg)}
+.mobile #composer.phone .chead{padding:calc(8px + var(--sat)) 12px 10px!important;border-bottom:0;gap:8px}
+.mobile #composer.phone .chead [data-c=close]{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,var(--bg));--is:20px;flex:none}
+.mobile #composer.phone .chead #cSend{width:40px;height:40px;padding:0;border-radius:50%;justify-content:center;--is:22px;flex:none}
+.mobile #composer.phone .chead #cSend svg{stroke-width:2.6}
+.mobile #composer.phone .chead b{font-size:17px;font-weight:650}
+.mobile #composer.phone .chead #cDel{display:none}
+.mobile #composer.phone .cf{min-height:46px;align-items:center;border-bottom:1px solid var(--line2);margin-left:16px;padding:6px 14px 6px 0!important;gap:6px}
+.mobile #composer.phone .cf label{color:var(--muted);font-size:16px;font-weight:400;min-width:0;width:auto;flex:none}
+.mobile #composer.phone .cf label::after{content:" :"}
+.mobile #composer.phone .cf .toks{align-items:center;min-height:32px}
+.mobile #composer.phone .cf .ccb{align-self:center;font-size:15px}
+.mobile #composer.phone #cSubj{font-size:16px;font-weight:500}
+.mobile #composer.phone #ed{padding:14px 16px!important;min-height:30vh}
+.mobile #composer.phone .etools{order:9;flex:none;border-top:1px solid var(--line2);border-bottom:0;background:var(--bg);padding:4px 8px calc(4px + var(--sab,0px))!important;gap:2px;--ib:40px;--is:21px}
+.mobile #composer.phone.kb .etools{padding-bottom:4px!important}
+.mobile #composer.phone .etools .attb span{display:none}
+.mobile #composer.phone .etools .attb{border:0;background:none;padding:0 8px;height:40px}
+.mobile #composer.phone .etools .sep{display:none}
+.mobile #composer.phone .cf .toks{flex:1;min-width:0;flex-wrap:wrap;gap:6px;padding:2px 0}
+.mobile #composer.phone .cf .toks input{flex:1 1 24px;min-width:24px;width:auto!important;height:32px}
+.mobile #composer.phone .cf:has(.toks){align-items:flex-start}
+.mobile #composer.phone .cf:has(.toks) label,.mobile #composer.phone .cf:has(.toks) .ccb{line-height:32px;padding-top:2px}
+.mobile #composer.phone .etools [data-e=strikeThrough],.mobile #composer.phone .etools label.ibtn,.mobile #composer.phone .etools [data-e=removeFormat],.mobile #composer.phone .etools [data-e=sig]{display:none}
+.mobile #composer.phone .etools{justify-content:space-between}
+.mobile #composer.phone #ed{min-height:16vh}
 </style>
 </head>
 <body>
