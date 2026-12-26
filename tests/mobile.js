@@ -28,6 +28,14 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   await page.exposeBinding('__nodeSend', (_s, m) => { channel.emit(m.eventName, ...m.args); });
   toPage = msg => page.evaluate(m => window.__nodeMsg && window.__nodeMsg(m), msg).catch(() => {});
   await page.addInitScript(p => { window.__plat = p; }, PLAT);
+  if (process.env.NAVMOCK) await page.addInitScript(() => {   // faux plugin natif HamamaNav (transitions iOS)
+    window.__navlog = []; const L = {};
+    const nav = { begin: async () => { window.__navlog.push('begin'); }, go: async o => { window.__navlog.push('go:' + o.dir + ':' + o.from + '>' + o.to); await new Promise(r => setTimeout(r, 60)); },
+      settle: async () => { window.__navlog.push('settle'); }, state: async o => { window.__navState = o; }, addListener: (n, f) => { (L[n] = L[n] || []).push(f); } };
+    window.__navFire = n => (L[n] || []).forEach(f => f({}));
+    const t = setInterval(() => { if (!window.Capacitor) return; clearInterval(t);
+      window.Capacitor.isPluginAvailable = n => n === 'HamamaNav'; window.Capacitor.registerPlugin = n => n === 'HamamaNav' ? nav : (window.Capacitor.Plugins[n] || {}); }, 0);
+  });
   await page.addInitScript(() => {
     const L = {};
     window.__nodeMsg = m => (L.message || []).forEach(f => f(m));
@@ -199,5 +207,6 @@ const check = (c, m) => { if (c) { ok++; console.log('✅', m); } else { ko++; c
   check(got, 'message envoyé puis reçu en temps réel (IDLE)');
 
   console.log(`\n${ok} ✅  ${ko} ❌`);
+  if (process.env.NAVMOCK) console.log('NAV', JSON.stringify(await page.evaluate(() => [window.__navlog, window.__navState]).catch(() => null)));
   await browser.close(); process.exit(ko ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -755,6 +755,16 @@ let menuEl = null;
 /* Téléphone (03/12, comme Mail d'Apple iOS 26) : les menus et feuilles GRANDISSENT depuis le bouton touché et s'y referment.
    On retient la position du dernier bouton touché ; l'ouverture anime transform/opacity seulement (carte graphique). */
 const PHONE = MOBILE && !TABLET, MORPH = 'cubic-bezier(.25,.85,.25,1)', GLIDE = 'cubic-bezier(.3,.12,.18,1)';   // 21/12 : plus de rebond, départ en douceur
+/* 27/12 — iPhone : transitions faites par iOS lui-même (plugin natif HamamaNav, mobile/ios/App/App/HamamaNav.swift).
+   L'appli photographie l'écran (instantané natif), change l'écran dessous sans animation, puis iOS fait glisser les
+   deux photos avec son propre ressort, à 120 images/s, comme Mail. Le retour par le bord gauche est aussi un geste natif. */
+let _nnav;
+const NNAV = () => { if (_nnav !== undefined) return _nnav; _nnav = null;
+  try { const C = window.Capacitor; if (PHONE && C && C.getPlatform && C.getPlatform() === 'ios' && C.isPluginAvailable && C.isPluginAvailable('HamamaNav')) _nnav = C.registerPlugin('HamamaNav'); } catch (e) {}
+  return _nnav; };
+const frames = n => new Promise(r => { const f = () => (--n <= 0 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+const nBegin = () => NNAV() ? NNAV().begin().catch(() => {}) : Promise.resolve();
+const nGo = (dir, from = -1, to = -1) => NNAV() ? frames(2).then(() => new Promise(r => setTimeout(r, 40))).then(() => NNAV().go({ dir, from, to })).catch(() => {}) : Promise.resolve();
 let TAP = null;
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest('button,.ibtn,.pb,[data-p],[data-v],[data-q],.it');
@@ -1850,8 +1860,9 @@ async function openComposer(o = {}){
     <div class="cfoot"><button class="ibtn del" id="cDel" title="Supprimer le brouillon">${ic('trash')}</button>
       <span class="st" id="cSt"></span>
       <button class="btn primary send" id="cSend" title="Envoyer (Ctrl Entrée)">${ic('send')}Envoyer</button></div>`;
+  if (NNAV()) await nBegin();
   document.body.appendChild(el); document.documentElement.classList.add('composing');
-  if (PHONE && el.animate) el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 640, easing: GLIDE });   // 03/12 : la rédaction monte comme une feuille (Mail d'Apple)
+  if (NNAV()) nGo('up'); else if (PHONE && el.animate) el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 640, easing: GLIDE });   // 03/12 : la rédaction monte comme une feuille (Mail d'Apple)
   const ed = $('#ed');
   ed.innerHTML = o.html != null ? o.html : `<p><br></p>${sigHTML(acc)}`;
   ['to', 'cc', 'bcc'].forEach(f => renderToks(f));
@@ -2093,6 +2104,7 @@ async function closeComposer(mode, silent){
   }
   if (mode === 'discard' && CMP.draftUid && CMP.draftBox){ const a = CMP.acc; N.mail.destroy(a, CMP.draftBox, [CMP.draftUid]).then(() => refreshFoldersSoon(a, 300)).catch(() => {}); }
   store.del('hamama-compose');
+  if (NNAV()){ await nBegin(); document.documentElement.classList.remove('composing'); el.remove(); CMP = null; nGo('down'); if (IS_CW && mode !== 'sent') N.composeWin.done(); return; }
   document.documentElement.classList.remove('composing');
   if (PHONE && el.animate){ el.classList.add('closing'); el.style.pointerEvents = 'none'; const an = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,100%,0)' }], { duration: 520, easing: GLIDE, fill: 'forwards' }); an.onfinish = an.oncancel = () => el.remove(); } else el.remove();
   CMP = null;
@@ -2645,11 +2657,30 @@ if (MOBILE && !TABLET){
     const c = cur = { anims: a, end: () => { if (done) done(); unstage(st); } };
     a[0].finished.then(() => { if (cur === c) finish(); }, () => {});
   };
-  navIdle = async () => { await new Promise(r => queueMicrotask(r)); if (cur || drag) await new Promise(r => waiters.push(r)); };
+  navIdle = async () => { await new Promise(r => queueMicrotask(r)); if (nWait) await nWait; if (cur || drag) await new Promise(r => waiters.push(r)); };
   let prevS = stateOf(), drag = null;
+  // version native (iPhone) : on remet l'écran d'avant le temps de la photo, puis le nouveau, puis iOS fait glisser
+  let nWait = null, expect = null;
+  const setState = st => { R.classList.toggle('boxes', st === 'side'); R.classList.toggle('reading', st === 'view'); };
+  const nativeNav = (from, to) => {
+    let rel; nWait = new Promise(r => rel = r);
+    expect = from; setState(from);
+    nBegin().then(() => { expect = to; setState(to); rel(); nWait = null;
+      return nGo(DEPTH[to] > DEPTH[from] ? 'push' : 'pop', DEPTH[from], DEPTH[to]); })
+      .then(() => { measure(to); navState(); });
+  };
+  const navState = () => { const n = NNAV(); if (!n) return; const d = DEPTH[stateOf()];
+    n.state({ depth: d, edge: d > 0 && !R.classList.contains('composing') && !$('.asheet') && !$('.menu') && !$('.modal') }).catch(() => {}); };
+  if (NNAV()){
+    let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; navState(); }); }).observe(document.body, { childList: true });
+    NNAV().addListener('back', () => { skip = true; if (stateOf() === 'view') viewAction('back'); else setBoxes(true); frames(2).then(() => NNAV().settle().catch(() => {})); });
+    setTimeout(navState, 300);
+  }
   new MutationObserver(() => { const s = stateOf(); if (s === prevS) return; const from = prevS; prevS = s;
+    if (expect && s === expect){ expect = null; return; }
     dispatchEvent(new Event('hamama-close-swipe'));
-    if (skip){ skip = false; measure(s); return; }
+    if (skip){ skip = false; measure(s); navState(); return; }
+    if (NNAV()){ nativeNav(from, s); return; }
     finish(); if (drag) abortDrag();
     const st = stage(from, s), push = DEPTH[s] > DEPTH[from];
     run(st, push ? 1 : 0, push ? 0 : 1, DUR, EASE, () => measure(s), true);
@@ -2668,6 +2699,7 @@ if (MOBILE && !TABLET){
     run(g.st, g.p, p1, dur, 'cubic-bezier(.22,.7,.2,1)', () => { if (go){ skip = true; if (g.s === 'view') viewAction('back'); else setBoxes(true); } else measure(g.s); });
   };
   edgeFeed = (type, x, y) => {
+    if (NNAV()) return;   // iPhone : geste natif d'iOS
     if (type === 0){ drag = null; if (cur || x > EDGE) return; const s = stateOf(); if (s === 'side' || $('.asheet') || $('.menu') || $('#composer:not(.hidden)') || $('.modal')) return;
       drag = { x, y, s, on: false, p: 0, pts: [] }; return; }
     const g = drag; if (!g) return;
