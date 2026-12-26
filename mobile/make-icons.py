@@ -35,7 +35,7 @@ open(os.path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher.xml'), 'w').write(
 open(os.path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher_round.xml'), 'w').write(
     open(os.path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher.xml')).read())
 open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w').write(
-    f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#E46C26</color>\n</resources>\n')
+    f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#F8822A</color>\n</resources>\n')
 
 def splash(w, h):
     im = Image.new('RGBA', (w, h), BG)
@@ -51,11 +51,11 @@ render(full, 1024).convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'A
 # Icône pour le mode sombre de l'iPhone (iOS 18+) : colombe sur fond graphite avec une lueur orange
 DARKBG = ('<defs><linearGradient id="dk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34332f"/><stop offset="1" stop-color="#161615"/></linearGradient>'
           '<radialGradient id="gl" cx=".55" cy=".52" r=".55"><stop offset="0" stop-color="#e86a26" stop-opacity=".3"/><stop offset="1" stop-color="#e86a26" stop-opacity="0"/></radialGradient>')
-dark = RECT.sub('', SVG).replace('<defs>', DARKBG, 1).replace('</defs>', '</defs><rect width="1024" height="1024" fill="url(#dk)"/><rect width="1024" height="1024" fill="url(#gl)"/>', 1)
-dark = dark.replace('fill="#7a2a04" opacity=".32"', 'fill="#000" opacity=".55"')
+# 27/12 : Félix voyait l'icône « rose » en mode sombre (fond graphite + enveloppe crème) → même icône orange qu'en mode clair
+dark = full
 render(dark, 1024).convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'AppIcon-dark.png'))
 # Icône « teintée » (iOS 18+) : colombe en niveaux de gris sur fond noir, iOS applique la couleur choisie
-tint = RECT.sub('', SVG).replace('</defs>', '</defs><rect width="1024" height="1024" fill="#000"/>', 1).replace('fill="#7a2a04" opacity=".32"', 'fill="#000" opacity="0"')
+tint = RECT.sub('', SVG).replace('</defs>', '</defs><rect width="1024" height="1024" fill="#000"/>', 1).replace('fill="#8a3a00" opacity=".30"', 'fill="#000" opacity="0"')
 render(tint, 1024).convert('L').convert('RGB').save(os.path.join(XC, 'AppIcon.appiconset', 'AppIcon-tinted.png'))
 import json
 json.dump({'images': [
