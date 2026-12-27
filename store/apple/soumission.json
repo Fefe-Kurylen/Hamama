@@ -1,7 +1,7 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "nouveautes": {
-    "fr-FR": "• Écran de rédaction façon Mail : boutons Fermer et Envoyer ronds, champs mieux alignés\n• L'en-tête de la rédaction ne passe plus sous l'heure quand le clavier est ouvert\n• Barre de mise en forme juste au-dessus du clavier\n• Choix « Enregistrer » ou « Supprimer le brouillon » en fermant\n• Nouvelle icône : grande enveloppe blanche sur fond orange\n• Animations bien plus douces entre les écrans, les menus et la rédaction\n• Corrections d'affichage",
-    "en-US": "• Mail-style composer: round Close and Send buttons, better aligned fields\n• The composer header no longer slides under the status bar when the keyboard is open\n• Formatting bar right above the keyboard\n• Save or Delete draft when closing\n• New icon: large white envelope on an orange background\n• Smoother animations between screens, menus and the composer\n• Display fixes"
+    "fr-FR": "• Transitions fluides façon Mail : les écrans glissent avec l'animation d'iOS, à 120 images/s sur les iPhone compatibles\n• Retour en glissant depuis le bord gauche, comme dans Mail\n• Rédaction qui monte et redescend en douceur\n• Icône d'un orange plus franc, aussi en mode sombre\n• Bords et séparations plus visibles, interface plus claire\n• Corrections d'affichage",
+    "en-US": "• Smooth Mail-style transitions: screens slide with native iOS animations, up to 120 fps on supported iPhones\n• Swipe back from the left edge, just like Mail\n• Composer slides up and down smoothly\n• Brighter orange icon, also in dark mode\n• Clearer borders and separators\n• Display fixes"
   }
 }
