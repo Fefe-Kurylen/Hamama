@@ -1269,6 +1269,23 @@ html:not(.mobile) #ltitle{font-size:26px!important;font-weight:700!important;let
 .mobile #composer.phone .etools [data-e=strikeThrough],.mobile #composer.phone .etools label.ibtn,.mobile #composer.phone .etools [data-e=removeFormat],.mobile #composer.phone .etools [data-e=sig]{display:none}
 .mobile #composer.phone .etools{justify-content:space-between}
 .mobile #composer.phone #ed{min-height:16vh}
+/* Délimitations (27/12) — Félix : « plus de visibilité des bords et des délimitations » (téléphone + Windows, tous les thèmes) */
+body{--line:color-mix(in srgb,var(--text) 22%,var(--bg));--line2:color-mix(in srgb,var(--text) 34%,var(--bg))}
+#list .it::after{opacity:1!important}
+.cf{border-bottom-color:var(--line2)!important}
+.mobile:is(.boxes,.bxkeep) .bxcard{border:1px solid var(--line2);background:color-mix(in srgb,var(--text) 6%,var(--bg))}
+[data-tone=light].mobile:is(.boxes,.bxkeep) .bxcard{background:#fff}
+.mobile:is(.boxes,.bxkeep) .bxcard .fold+.fold::before{content:"";position:absolute;left:58px;right:0;top:0;height:1px;background:var(--line2)}
+.mobile:not(.tablet) #list .lhead{border-bottom:1px solid var(--line2)}
+.mobile .vin .who{border-bottom-color:var(--line2)!important}
+.mobile .vtop,.mobile #composer.phone .chead{border-bottom:1px solid var(--line2)}
+.mobile .vbot,.mobile #composer.phone .etools{border-top:1px solid var(--line2)}
+:is(.menu,.fpick,.asheet .asp,.modal>.card){border:1px solid var(--line2)!important}
+html:not(.mobile):not(.narrow) #side{border-right:1px solid var(--line2)!important}
+html:not(.mobile):not(.narrow) #listCol{border-right:1px solid var(--line2)!important}
+html:not(.mobile):not(.narrow) header{border-bottom:1px solid var(--line2)!important}
+.srch,.mobile #pBot .psr,.mobile #pBot .pb.round,.mobile #pTop .pb,.mobile .vtop .ibtn,.mobile .vbot>*{box-shadow:inset 0 0 0 1px var(--line2)!important}
+#pq{box-shadow:none!important;border:0!important;outline:0!important;background:transparent!important}
 </style>
 </head>
 <body>
